@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Genera los STL y las imágenes PNG con OpenSCAD por línea de comandos.
+#   ./generar.sh                      -> STL + PNG (pantalla de parametros.scad)
+#   ./generar.sh stl | png            -> sólo una de las dos cosas
+#   PANTALLA=2.42 ./generar.sh        -> variante 2,42" en stl/variante_242 y png/variante_242
+# Requiere OpenSCAD (2021.01 o más nuevo). En Linux sin pantalla usa xvfb-run.
+set -e
+cd "$(dirname "$0")"
+QUE=${1:-todo}
+OSC="openscad"
+if [ -z "$DISPLAY" ] && command -v xvfb-run >/dev/null; then OSC="xvfb-run -a openscad"; fi
+
+DEF=()
+STL=stl; PNG=png
+if [ -n "$PANTALLA" ] && [ "$PANTALLA" != "1.3" ]; then
+  DEF=(-D "pantalla=\"$PANTALLA\"")
+  STL=stl/variante_242; PNG=png/variante_242
+fi
+mkdir -p "$STL" "$PNG"
+TAM=1600,1000
+
+if [ "$QUE" = "todo" ] || [ "$QUE" = "stl" ]; then
+  echo "Exportando STL a $STL/ ..."
+  for p in base tapa capuchones; do
+    ( $OSC -o "$STL/$p.stl" "${DEF[@]}" $p.scad > "$STL/$p.log" 2>&1
+      if grep -q "Simple:.*yes" "$STL/$p.log"; then echo "  $STL/$p.stl  (manifold OK)";
+      else echo "  $STL/$p.stl  *** revisar: no es manifold ***"; fi ) &
+  done
+  wait
+fi
+
+# img <nombre> <vista> <rx,ry,rz> <proyeccion o|p> <cx,cy,cz> <distancia> [archivo]
+img() {
+  local out=$1 vista=$2 rot=$3 proy=$4 cen=$5 dist=$6 f=${7:-ensamble.scad}
+  $OSC -o "$PNG/$out.png" --imgsize=$TAM --colorscheme=Tomorrow --projection=$proy \
+       --camera=$cen,$rot,$dist "${DEF[@]}" -D "VISTA=\"$vista\"" -D usar_stl=true \
+       -D "dir_stl=\"$STL/\"" "$f" > /dev/null 2>&1 && echo "  $PNG/$out.png" &
+}
+
+# plano <nombre> <PLANO> <cx,cy,cz> <distancia>
+plano() {
+  $OSC -o "$PNG/planos/$1.png" --imgsize=1800,1000 --colorscheme=Tomorrow --projection=o \
+       --camera=$3,0,0,0,$4 "${DEF[@]}" -D "PLANO=\"$2\"" \
+       planos.scad > "$PNG/planos/$1.log" 2>&1 && echo "  $PNG/planos/$1.png" &
+}
+
+if [ "$QUE" = "todo" ] || [ "$QUE" = "png" ]; then
+  echo "Renderizando PNG en $PNG/ ..."
+  C=60,25,14
+  img 01_base_iso                base         55,0,25    p $C        260
+  img 02_base_abajo              base         125,0,335  p $C        260
+  img 03_tapa_iso                tapa         55,0,25    p 60,25,22  250
+  img 04_tapa_abajo              tapa         125,0,335  p 60,25,22  250
+  wait
+  img 05_ensamble_cerrado        cerrado      60,0,30    p $C        270
+  img 06_ensamble_explotado      explotado    72,0,32    p 60,25,52  430
+  img 07_ensamble_transparente   transparente 55,0,25    p $C        260
+  img 08_interior_sin_tapa       sin_tapa     45,0,20    p $C        250
+  wait
+  img 09_vista_arriba            cerrado      0,0,0      o 60,25,14  210
+  img 10_vista_frente            cerrado      90,0,180   o 60,25,14  210
+  img 11_vista_costado_derecho   cerrado      90,0,90    o 60,25,14  120
+  img 12_vista_costado_izquierdo cerrado      90,0,270   o 60,25,14  120
+  wait
+  img 13_vista_trasera           cerrado      90,0,0     o 60,25,14  210
+  img 14_distribucion_arriba     distribucion 0,0,0      o 60,25,14  210
+  img 15_capuchones              -            50,0,25    p 15,-4,3   110  capuchones.scad
+  wait
+  echo "Renderizando planos 2D en $PNG/planos/ ..."
+  mkdir -p "$PNG/planos"
+  plano P1_seccion_longitudinal  seccion_long      80,22,1   215
+  plano P2_seccion_pantalla      seccion_pantalla  58,20,1   215
+  plano P3_seccion_cruceta       seccion_cruceta   58,20,1   215
+  wait
+  plano P4_planta_tapa           planta_tapa       78,24,1   290
+  plano P5_pared_trasera         pared_trasera     92,16,1   290
+  plano P6_pared_frontal         pared_frontal     92,16,1   290
+  wait
+  plano P7_pared_izquierda       pared_izquierda   58,16,1   190
+  plano P8_pared_derecha         pared_derecha     58,16,1   190
+  wait
+fi
