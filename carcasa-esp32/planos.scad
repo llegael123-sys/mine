@@ -1,8 +1,9 @@
 // =====================================================================
 //  PLANOS 2D acotados (se generan como PNG con generar.sh)
-//  PLANO = "seccion_long"    corte longitudinal por Y = 24 (visto desde atrás)
+//  PLANO = "seccion_long"    corte longitudinal por la ranura de la microSD (visto desde atrás)
 //          "seccion_pantalla" corte transversal por la pantalla (visto desde la derecha)
 //          "seccion_cruceta"  corte transversal por la cruceta (visto desde la derecha)
+//          "seccion_columnas" corte por las columnas de la derecha: tuerca, separadores y tornillo
 //          "planta_tapa"      tapa vista desde arriba, con medidas
 //          "pared_trasera" | "pared_frontal" | "pared_izquierda" | "pared_derecha"
 //                             alzado de cada pared visto desde AFUERA, con los recortes
@@ -59,7 +60,7 @@ module seccion(eje, pos) {
     if (len([for (p = piezas()) if (p[4] == "cap" && p[1][k] < pos && p[2][k] > pos) 1]) > 0)
         capa2d(0.4, "orange") projection(cut = true) T(eje, pos) capuchones_en_posicion();
     if (len([for (c = col_xy) if (abs(c[k] - pos) < 3) 1]) > 0)
-        capa2d(0.6, "LightSlateGray") projection(cut = true) T(eje, pos) tornillos();
+        capa2d(0.6, "LightSlateGray") projection(cut = true) T(eje, pos) cierre();
 }
 
 module titulo(t, sub) {
@@ -71,12 +72,13 @@ module titulo(t, sub) {
 
 // ---------- SECCIONES ----------
 if (PLANO == "seccion_long") {
-    pos = 24;
+    pos = sd_cy;
     seccion("y", pos);
-    titulo("SECCION LONGITUDINAL  (plano Y = 24, visto desde atras)", "izquierda = pared con USB-C del ESP32   |   derecha = interruptor y lanyard");
+    titulo(str("SECCION LONGITUDINAL  (plano Y = ", pos, ", visto desde atras)"),
+           "izquierda = pared con USB-C del ESP32   |   derecha = ranura de la microSD");
     color(c_cota) translate([0, 0, 1]) linear_extrude(0.2) {
-        rotulos_z([for (a = [[0, "base"], [z_piso, "piso"], [z_pp_inf, "placa perf. abajo"], [z_pp_sup, "placa perf. arriba"],
-                            [z_pp_sup + esp_alto, "tope ESP32"], [z_oled_inf, "OLED abajo"], [z_union, "union base/tapa"],
+        rotulos_z([for (a = [[0, "base"], [z_piso, "piso"], [z_sd_tarjeta, "ranura microSD"], [z_pp_inf, "placa perf. abajo"], [z_pp_sup, "placa perf. arriba"],
+                            [z_pb_inf, "placa botones abajo"], [z_pp_sup + esp_alto, "tope ESP32"], [z_oled_inf, "OLED abajo"], [z_union, "union base/tapa"],
                             [z_tapa_int, "tapa (cara interior)"], [alto, "tope"]]) a], largo + 1, largo + 4);
         cota_h(0, largo, -6, str(largo));
         // aire ESP32 -> OLED
@@ -84,8 +86,10 @@ if (PLANO == "seccion_long") {
     }
     color(c_txt) translate([0, 0, 1]) linear_extrude(0.2) {
         texto([esp_x0 + 20, z_pp_sup + 4], "ESP32", tx, "center");
+        texto([gps_x0 + gps_x/2, z_pp_sup + 2.5], "GPS", tx*0.9, "center");
         texto([rc_x0 + 30, z_piso + 1.7], "RC522", tx*0.9, "center");
-        texto([bat_x0 + bat_x/2, z_piso + 2.2], "bateria", tx*0.9, "center");
+        texto([pb_x0 + pb_x/2, z_pb + pb_z + 1.6], "powerbank", tx*0.8, "center");
+        texto([sd_x0 + sd_x/2 - 6, z_sd + sd_pcb + sd_comp + 1.6], "microSD", tx*0.8, "center");
         texto([oled_centro[0] - 6, z_oled_sup - 2.8], "OLED", tx*0.8, "center");
         texto([dpad[0], z_pb_inf - 3.2], "placa de botones", tx*0.9, "center");
     }
@@ -103,9 +107,24 @@ if (PLANO == "seccion_pantalla" || PLANO == "seccion_cruceta") {
             : [[0, "base"], [z_piso, "piso"], [z_piso + bat_z, "tope bateria"], [z_pp_inf, "placa perf. abajo"],
                [z_pp_sup, "placa perf. arriba"], [z_pb_inf, "placa botones abajo"], [z_pb_sup, "placa botones arriba"],
                [z_union, "union"], [z_tapa_int - cap_pestana_h, "pestana capuchon"], [z_tapa_int, "tapa interior"],
-               [alto, "tope"], [alto + cap_sobresale_dir, "tope capuchones"]],
+               [alto, "tope"], [alto + cap_sobresale, "tope capuchones"]],
             ancho + 1, ancho + 4);
         cota_h(0, ancho, -6, str(ancho));
+    }
+}
+
+if (PLANO == "seccion_columnas") {
+    pos = col_xy[1][0];
+    seccion("x", pos);
+    titulo(str("CIERRE  (corte X = ", pos, ")"),
+           str("tuerca M3 + separadores ", pila, " = ", pila_alto, " mm + tornillo M3 x ", tornillo_largo));
+    color(c_cota) translate([0, 0, 1]) linear_extrude(0.2) {
+        zs = [for (i = [0:len(pila)]) z_pie + suma([for (k = [0:1:i-1]) pila[k]])];
+        rotulos_z(concat([[0, "base"], [z_tuerca, "tuerca (abajo)"], [z_tuerca + tuerca_alto, "tuerca (arriba)"], [z_pie, "tope del pie"]],
+                         [for (i = [1:len(pila)]) [zs[i], str("fin separador ", pila[i-1], " mm")]],
+                         [[alto - cabeza_alto, "apoyo cabeza tornillo"], [alto, "tope"]]), ancho + 1, ancho + 4);
+        cota_h(0, ancho, -6, str(ancho));
+        cota_v(z_pie, z_union, col_xy[1][1] + sep_diag/2 + 3, str("pila ", pila_alto));
     }
 }
 
@@ -129,24 +148,33 @@ if (PLANO == "planta_tapa") {
         texto([-2.5, vc[1] + 1], str("Y ", r1(vc[1])), tx * 0.9, "right", "bottom");
         // cruceta
         linea(dpad, [dpad[0], -2], 0.15);
-        texto([dpad[0] + 1, -3], str("cruceta X ", r1(dpad[0]), "  Y ", r1(dpad[1])), tx * 0.9, "left", "top");
+        texto([dpad[0] + 1, -3], str("cruceta: OK en X ", r1(dpad[0]), "  Y ", r1(dpad[1])), tx * 0.9, "left", "top");
+        texto([largo + 3, 46], str("5 botones a ", dpad_paso, " mm del OK"), tx * 0.85, "left", "center");
+        texto([largo + 3, 42.8], str("(arriba, abajo, izq., der.)"), tx * 0.85, "left", "center");
+        texto([largo + 3, 38], str("agujeros Ø ", cap_agujero), tx * 0.85, "left", "center");
+        texto([largo + 3, 34.8], str("capuchones Ø ", cap_d, ", asoman ", cap_sobresale), tx * 0.85, "left", "center");
         // volver
         linea(volver, [largo + 2, 14], 0.15);
         texto([largo + 3, 14], str("Volver X ", r1(volver[0]), " Y ", r1(volver[1])), tx * 0.85, "left", "center");
-        texto([largo + 3, 10.8], str("agujero Ø ", r1(volver_d + 2*holgura)), tx * 0.85, "left", "center");
-        texto([largo + 3, 24], str("OK Ø ", r1(ok_d + 2*holgura)), tx * 0.85, "left", "center");
-        texto([largo + 3, 20.8], str("arcos r ", r1(dir_r_int - holgura), "-", r1(dir_r_ext + holgura), "  ", dir_ang, "°"), tx * 0.85, "left", "center");
+        texto([largo + 3, 10.8], str("agujero Ø ", cap_agujero), tx * 0.85, "left", "center");
         // LED
         linea(led_pos, [led_pos[0], ancho + 3], 0.15);
-        texto([led_pos[0] - 1, ancho + 4], str("LED RGB  X ", r1(led_pos[0]), "  Y ", r1(led_pos[1]), "  agujero ", r1(led_d + holgura)), tx * 0.9, "left", "bottom");
-        // buzzer
-        if (buz_en_tapa) {
-            linea(buz_pos, [buz_pos[0] + 6, ancho + 0.5], 0.15);
-            texto([buz_pos[0] + 7, ancho + 0.5], str("sonido  X ", r1(buz_pos[0]), "  Y ", r1(buz_pos[1])), tx * 0.9, "left", "center");
+        texto([led_pos[0] - 1, ancho + 4], str("LED 3 mm  X ", r1(led_pos[0]), "  Y ", r1(led_pos[1]), "  agujero Ø ", led_agujero), tx * 0.9, "left", "bottom");
+        // antena (por dentro, contorno punteado)
+        for (i = [0:2:ant_x - 1]) {
+            linea([ant_x0 + i, ant_y0], [ant_x0 + min(i + 1, ant_x), ant_y0], 0.2);
+            linea([ant_x0 + i, ant_y0 + ant_y], [ant_x0 + min(i + 1, ant_x), ant_y0 + ant_y], 0.2);
         }
+        for (i = [0:2:ant_y - 1]) {
+            linea([ant_x0, ant_y0 + i], [ant_x0, ant_y0 + min(i + 1, ant_y)], 0.2);
+            linea([ant_x0 + ant_x, ant_y0 + i], [ant_x0 + ant_x, ant_y0 + min(i + 1, ant_y)], 0.2);
+        }
+        texto([ant_x0 + ant_x/2, ant_y0 + ant_y/2 + 1.6], "antena GPS", tx * 0.85, "center");
+        texto([ant_x0 + ant_x/2, ant_y0 + ant_y/2 - 1.6], "(por dentro)", tx * 0.75, "center");
+        texto([ant_x0 + ant_x/2, ant_y0 - 2.5], str("X ", ant_x0, "-", ant_x0 + ant_x, "  Y ", ant_y0, "-", ant_y0 + ant_y), tx * 0.75, "center");
         // tornillos
-        texto([largo + 2, ancho - col_pos], str("tornillos a ", col_pos, " de los bordes"), tx * 0.85, "left", "center");
-        texto([largo + 2, ancho - col_pos - 3.2], str("paso ", paso_d, " / cabeza ", cabeza_d, " x ", cabeza_alto), tx * 0.85, "left", "center");
+        texto([largo + 3, ancho - col_dy], str("tornillos en X ", col_dx, " / ", largo - col_dx, ",  Y ", col_dy, " / ", ancho - col_dy), tx * 0.85, "left", "center");
+        texto([largo + 3, ancho - col_dy - 3.2], str("paso Ø ", paso_d, "  rebaje cabeza Ø ", cabeza_d, " x ", cabeza_alto), tx * 0.85, "left", "center");
     }
 }
 
@@ -155,13 +183,16 @@ if (PLANO == "planta_tapa") {
 h2 = 2 * holgura;
 recortes = concat(
     [["izquierda", esp_cy, z_usbc, usbc_ficha_ancho + h2, usbc_ficha_alto + h2, "USB-C (ESP32)"],
-     ["trasera", carga_cx, z_musb, musb_ficha_ancho + h2, musb_ficha_alto + h2, "micro-USB (carga)"],
+     ["trasera", pb_cx, z_pb_con, pb_ficha_ancho + h2, pb_ficha_alto + h2, "carga (powerbank)"],
+     ["trasera", pb_cx + pb_led_dx, z_pb + pb_led_dz, pb_led_d, pb_led_d, "LED del powerbank"],
      ["derecha", sw_cy, z_sw, sw_palanca_y + sw_carrera + h2, sw_palanca_z + h2, "interruptor"],
+     ["derecha", sd_cy, z_sd_tarjeta, sd_ranura[0], sd_ranura[1], "ranura microSD"],
      ["frontal", irled_cx, z_ir, irled_d + h2, irled_d + h2, "LED IR (redondo)"],
-     ["frontal", irrx_cx, z_ir, irrx_ancho + h2, irrx_alto + h2, "receptor IR"]],
+     ["frontal", irrx_cx, z_ir, irrx_ancho + h2, irrx_alto + h2, "receptor IR"],
+     ["frontal", buz_pos[0], z_pp_sup + buz_h*0.55, 4*2.6 + 1.2, 6, "sonido buzzer (5 ranuras)"]],
     gpio_on ? [["trasera", gpio_cx, z_gpio, gpio_largo + h2, gpio_cuerpo + h2, str("GPIO ", gpio_pines, " pines")]] : [],
-    lanyard_on ? [["derecha", lanyard_y[0], lanyard_z, lanyard_d, lanyard_d, "lanyard"],
-                  ["derecha", lanyard_y[1], lanyard_z, lanyard_d, lanyard_d, "lanyard"]] : []);
+    lanyard_on ? [["trasera", lanyard_x[0], lanyard_z, lanyard_d, lanyard_d, "correa"],
+                  ["trasera", lanyard_x[1], lanyard_z, lanyard_d, lanyard_d, "correa"]] : []);
 
 module alzado(pared) {
     // matriz: el plano de la pared (a 1 mm de la cara exterior) pasa a Z = 0, visto desde afuera
@@ -173,8 +204,8 @@ module alzado(pared) {
     espejo = (pared == "frontal" || pared == "izquierda");
     capa2d(0, col_base) projection(cut = true) multmatrix(M) g_base();
     capa2d(0, "#cfc8b8") projection(cut = true) multmatrix(M) g_tapa();
-    nombres = ["trasera", "TRASERA (Y = 0, hacia vos)", "frontal", "FRONTAL (Y = 50, infrarrojo)",
-               "izquierda", "IZQUIERDA (X = 0, lado pantalla)", "derecha", "DERECHA (X = 120, lado cruceta)"];
+    nombres = ["trasera", "TRASERA (Y = 0, hacia vos)", "frontal", str("FRONTAL (Y = ", ancho, ", infrarrojo)"),
+               "izquierda", "IZQUIERDA (X = 0, lado pantalla)", "derecha", str("DERECHA (X = ", largo, ", lado cruceta)")];
     color(c_txt) translate([0, 0, 1]) linear_extrude(0.2) {
         texto([0, alto + 14], str("PARED ", nombres[search([pared], nombres)[0] + 1], " - vista desde afuera"), tx * 1.4, "left", "bottom");
         texto([0, alto + 9.5], str("medidas horizontales desde ", pared == "trasera" || pared == "frontal" ? "la pared IZQUIERDA (X)" : "la pared TRASERA (Y)",
@@ -186,7 +217,7 @@ module alzado(pared) {
         // rótulos en columna a la derecha, con línea guía al centro de cada recorte
         if (len(sel) > 0) for (i = [0:len(sel)-1]) {
             r = sel[i]; x = espejo ? L - r[1] : r[1];   // coordenada del modelo -> del dibujo
-            ty = alto - 2 - i * 5.5;
+            ty = alto - 1 - i * 6.0;
             translate([x, r[2]]) circle(d = 1.2, $fn = 12);
             linea([x, r[2]], [L + 4, ty], 0.15);
             texto([L + 5, ty + 1.2], r[5], tx * 0.85, "left", "center");

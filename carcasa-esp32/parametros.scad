@@ -148,7 +148,7 @@ pp_alto = 12.5; // altura de la cara INFERIOR de la placa sobre el piso interior
 pp_soldaduras = 2.0; // lo que sobresalen soldaduras y patas por debajo (cortalas a ras)
 
 // Pestañas de apoyo en las paredes largas (con chaflán a 45°, sin soportes)
-pestana_prof  = 4.0;
+pestana_solape = 3.0;  // cuánto se mete cada pestaña DEBAJO de la placa perforada
 pestana_ancho = 6.0;
 pestana_x_tras   = [18, 46, 90];  // centros en X, pared trasera
 pestana_x_frente = [18, 46];      // centros en X, pared frontal (a la derecha está la batería)
@@ -260,7 +260,11 @@ pb_margen   = 1.0;   // margen de placa alrededor de los pulsadores
 // Cruz (4 direcciones + OK al centro) y "Volver"
 dpad      = [113, 32]; // centro de la cruz (= OK)
 dpad_paso = 14;        // centro de la cruz -> centro de cada dirección
-volver_rel= [13.5, -16.5]; // Volver respecto del OK (abajo a la derecha de la cruz)
+volver_rel= [5.5, -6.5] * 2.54; // Volver respecto del OK: (13,97 ; -16,51), cae justo en la grilla de la perforada
+// En perforada de 2,54 los 14 mm no son un número entero de agujeros. Truco: el OK va con las patas
+// hacia los costados (giro 0) y las direcciones y Volver GIRADOS 90°. Así su centro queda a 5½ agujeros
+// = 13,97 mm del OK (0,03 mm de diferencia con los 14 de la tapa).
+puls_giro = [0, 90, 90, 90, 90, 90];  // OK, Arriba, Abajo, Izquierda, Derecha, Volver
 
 cap_d         = 12.0;  // capuchón redondo
 cap_agujero   = 12.6;  // agujero en la tapa
@@ -329,6 +333,7 @@ sep_diag  = sep_hex * 2 / sqrt(3);        // separador: medida entre vértices
 // Placa perforada
 pp_x0 = int_x0 + holgura;
 pp_y0 = (ancho - pp_y) / 2;
+pestana_prof = pp_y0 - int_y0 + pestana_solape;   // de la pared hasta la punta de la pestaña
 
 // ESP32
 esp_x0 = int_x0 + esp_gap + usbc_vuela;   // borde del PCB del lado USB
@@ -404,8 +409,10 @@ cap_chaveta_ang = [undef, 90, 270, 180, 0, 0];   // hacia dónde mira el nervio 
 cap_chav_h = tapa_esp - 0.8 - holgura;   // alto del nervio: la muesca deja 0,8 mm de tapa arriba (no se ve)
 z_pb_sup = z_tapa_int - cap_pestana_h - tecla_juego - puls_alto;  // cara de arriba de la placa de botones
 z_pb_inf = z_pb_sup - pb_esp;
-pb_min = [min([for (p = puls_xy) p[0]]) - puls_huella/2 - pb_margen,
-          min([for (p = puls_xy) p[1]]) - puls_lado/2 - pb_margen];
-pb_max = [max([for (p = puls_xy) p[0]]) + puls_huella/2 + pb_margen,
-          max([for (p = puls_xy) p[1]]) + puls_lado/2 + pb_margen];
+// medio ancho de cada pulsador con sus patas (las patas salen hacia X con giro 0, hacia Y con giro 90)
+puls_medio = [for (g = puls_giro) g == 0 ? [puls_huella/2, puls_lado/2] : [puls_lado/2, puls_huella/2]];
+pb_min = [min([for (i = [0:5]) puls_xy[i][0] - puls_medio[i][0]]) - pb_margen,
+          min([for (i = [0:5]) puls_xy[i][1] - puls_medio[i][1]]) - pb_margen];
+pb_max = [max([for (i = [0:5]) puls_xy[i][0] + puls_medio[i][0]]) + pb_margen,
+          max([for (i = [0:5]) puls_xy[i][1] + puls_medio[i][1]]) + pb_margen];
 pb_tam = pb_max - pb_min;

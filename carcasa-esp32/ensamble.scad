@@ -37,8 +37,8 @@ function piezas() = concat([
     ["Palanca interr.",  [int_x1, sw_cy - sw_carrera/2 - sw_palanca_y/2, z_sw - sw_palanca_z/2],
                          [sw_x0 + sw_palanca_largo + sw_x, sw_cy - sw_carrera/2 + sw_palanca_y/2, z_sw + sw_palanca_z/2], "Black", "abajo", "caja"],
     ["Placa perforada",  [pp_x0, pp_y0, z_pp_inf], [pp_x0 + pp_x, pp_y0 + pp_y, z_pp_sup], "Peru", "medio", "placa"],
-    ["Soldaduras",       [pp_x0 + 1, pp_y0 + pestana_prof, z_pp_inf - pp_soldaduras],
-                         [pp_x0 + pp_x - 1, pp_y0 + pp_y - pestana_prof, z_pp_inf], "Khaki", "medio", "placa"],
+    ["Soldaduras",       [pp_x0 + 1, pp_y0 + pestana_solape, z_pp_inf - pp_soldaduras],
+                         [pp_x0 + pp_x - 1, pp_y0 + pp_y - pestana_solape, z_pp_inf], "Khaki", "medio", "soldaduras"],
     ["ESP32",            [esp_x0 - usbc_vuela, esp_y0, z_pp_sup], [esp_x0 + esp_x, esp_y0 + esp_y, z_pp_sup + esp_alto], "ForestGreen", "medio", "caja"],
     ["GPS",              [gps_x0, gps_y0, z_pp_sup], [gps_x0 + gps_x, gps_y0 + gps_y, z_pp_sup + gps_z], "OliveDrab", "medio", "caja"],
     ["Buzzer",           [buz_pos[0] - buz_d/2, buz_pos[1] - buz_d/2, z_pp_sup], [buz_pos[0] + buz_d/2, buz_pos[1] + buz_d/2, z_pp_sup + buz_h], "Black", "medio", "cil_z"],
@@ -66,7 +66,7 @@ function piezas() = concat([
   [for (i = [0:5]) let(p = puls_xy[i])
       [str("Pulsador ", puls_nombres[i]), [p[0] - puls_lado/2, p[1] - puls_lado/2, z_pb_sup], [p[0] + puls_lado/2, p[1] + puls_lado/2, z_pb_sup + puls_alto], "DarkGray", "tapa", "caja"]],
   [for (i = [0:5]) let(p = puls_xy[i])
-      [str("Patas ", puls_nombres[i]), [p[0] - puls_huella/2, p[1] - puls_lado/2, z_pb_inf - puls_patas], [p[0] + puls_huella/2, p[1] + puls_lado/2, z_pb_inf], "Gold", "tapa", "caja"]],
+      [str("Patas ", puls_nombres[i]), [p[0] - puls_medio[i][0], p[1] - puls_medio[i][1], z_pb_inf - puls_patas], [p[0] + puls_medio[i][0], p[1] + puls_medio[i][1], z_pb_inf], "Gold", "tapa", "caja"]],
   // capuchones (cajas envolventes; la geometría real se verifica con CGAL)
   [for (i = [0:5]) let(p = puls_xy[i], r = cap_d/2)
       [str("Capuchon ", puls_nombres[i]), [p[0] - r, p[1] - r, z_tapa_int - cap_pestana_h], [p[0] + r, p[1] + r, alto + cap_sobresale], cap_colores[i], "cap", "ninguna"]],
@@ -88,7 +88,8 @@ module dibujar(p) {
     }
     else if (p[5] == "ficha_x") hueco_x((a[1] + b[1])/2, (a[2] + b[2])/2, [s[1], s[2]], radio_ficha, a[0], b[0]);
     else if (p[5] == "ficha_y") hueco_y((a[0] + b[0])/2, (a[2] + b[2])/2, [s[0], s[2]], radio_ficha, a[1], b[1]);
-    else if (p[5] == "placa") difference() {
+    else if (p[5] == "placa") translate(a) cube(s);   // apoya sobre los postes del piso (no tiene agujeros)
+    else if (p[5] == "soldaduras") difference() {     // zona de soldaduras, con círculos libres donde apoyan los postes
         translate(a) cube(s);
         for (q = pp_postes) translate([q[0], q[1], a[2] - 1]) cylinder(d = pp_poste_d + 1, h = s[2] + 2);
     }
@@ -184,9 +185,13 @@ module informe() {
     echo(str("Otras pilas que dan lo mismo ... ", combinaciones(sep_disponibles, pila_alto)));
     echo(str("Rosca macho en el pie .......... ", z_pie - sep_macho >= 0.3 ? "OK, no asoma por abajo" : "*** ASOMA por abajo: subí el pie (pila mas corta) ***",
              "  (punta en Z ", z_pie - sep_macho, ", tuerca de Z ", z_tuerca, " a ", z_tuerca + tuerca_alto, ")"));
+    echo(str("Pie -> placa perforada ......... ", z_pie <= z_pp_inf - 0.5 ? "OK" : "*** el pie llega a la placa perforada: usá una pila más alta ***",
+             "  (pie hasta Z ", z_pie, ", placa desde Z ", z_pp_inf, "; sirven pilas de ", z_union - (z_pp_inf - 0.5), " a ", z_union - sep_macho - 0.3, " mm)"));
     echo(str("Tornillo M3 x ", tornillo_largo, " ............... entra ", tornillo_largo - (alto - cabeza_alto - z_union), " mm en el separador de arriba"));
     echo(str("Placa de botones: ", pb_tam[0], " x ", pb_tam[1], " mm, esquina min ", pb_min));
     for (i = [0:5]) echo(str("Pestaña capuchon ", puls_nombres[i], " ... sobresale ", luz_brida(i), " mm del agujero en el peor lado"));
+    echo(str("Pestañas bajo la placa ......... ", pestana_prof - (pp_y0 - int_y0), " mm de apoyo (de la pared a la placa hay ", pp_y0 - int_y0, " mm)",
+             pestana_prof - (pp_y0 - int_y0) >= 2 ? "" : "  *** POCO APOYO ***"));
     // cada pisador tiene que caer entero sobre la placa perforada (si no, no aprieta nada)
     for (q = pisadores) {
         r = pisador_d/2;
