@@ -22,6 +22,8 @@ y batería LiPo. Diseño propio, sin logos ni marcas.
 | `generar.sh` | Exporta STL y PNG por línea de comandos. |
 | `verificar.sh` | Informe de choques + 7 intersecciones geométricas reales (CGAL). |
 | `herramientas/componentes_stl.py` | Analiza el resultado de las intersecciones (separa contactos de volumen 0 de choques reales). |
+| `herramientas/recortar_png.py` | Recorta los planos al dibujo y avisa si algo quedó cortado por la cámara. |
+| `web/` | Página para ver todo desde el celular (modelo 3D que se gira y se explota, vistas, planos y esta guía). `python3 web/construir.py` arma `web/sitio/` después de correr `generar.sh` para las dos pantallas. |
 | `stl/` | `base.stl`, `tapa.stl`, `capuchones.stl` (pantalla 1,3"). `stl/variante_242/`: los mismos para la 2,42". |
 | `png/` | Vistas 3D y planos (`png/planos/`). `png/variante_242/`: lo mismo para la 2,42". |
 
@@ -30,6 +32,7 @@ Regenerar todo:
 ```bash
 ./generar.sh                  # STL + PNG con la pantalla elegida en parametros.scad
 PANTALLA=2.42 ./generar.sh    # variante 2,42" (en stl/variante_242 y png/variante_242)
+./generar.sh planos           # sólo los planos 2D
 ./verificar.sh                # chequeo de choques  (PANTALLA=2.42 ./verificar.sh para la otra)
 ```
 

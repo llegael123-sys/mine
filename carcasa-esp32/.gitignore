@@ -1,2 +1,4 @@
 # registros de OpenSCAD que genera generar.sh
 *.log
+# sitio armado por web/construir.py
+web/sitio/

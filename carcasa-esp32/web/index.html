@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carcasa ESP32</title>
+<meta name="claude:search" content="Hoja de proyecto de una carcasa imprimible en 3D para un gadget de bolsillo con ESP32, pantalla OLED, lector RFID y cruceta de botones. Se gira el modelo 3D, se lo explota por capas, se lo vuelve transparente y se prenden o apagan piezas; debajo hay galerías de vistas y planos acotados y la guía de medidas, recortes, armado, impresión y qué medir con calibre. Parece una hoja de planos técnica con un visor de CAD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a maker's project sheet, exact and calm
+   IDEA   a technical drawing sheet with its title block, beside a CAD viewport
+   PICTURE the live 3D model of the housing, explodable layer by layer
+   COLOUR graphite band (the base), lid cream ground, cap orange as the one accent
+   TYPE   Barlow Semi Condensed (drawing lettering) + Barlow
+   LAYOUT laptop: viewport left, controls right in the graphite band; phone: title, viewport, controls, then the sheet */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#14161b);--panel:light-dark(#fffdf9,#1c1f26);--ink:light-dark(#1b1f2a,#ece8df);--muted:light-dark(#596070,#a3a8b3);--line:light-dark(#dcd6c8,#343946);--acc:light-dark(#d9500b,#ff7a2b);--accbg:light-dark(#fff0e4,#3a2416);--gr:#2b303b;--gr2:#353b48;--crema:#ece8df}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+body.fijo{overflow:hidden}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+h3{font-size:20px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--acc)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.cab{background:var(--gr);color:var(--crema);padding-bottom:20px}
+.cab a{color:#ffb27a}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.top p{color:#c9c6bf;margin:8px 0 0;max-width:56ch}
+.seg{display:inline-flex;border:1px solid #59606f;border-radius:10px;padding:3px;gap:3px;background:#22262f}
+.seg button,.btn,.chip{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:8px;cursor:pointer}
+.seg button{border:0;background:none;color:#d8d4cc;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--crema);color:#1b1f2a}
+button:focus-visible,a:focus-visible,input:focus-visible,.pista:focus-visible{outline:3px solid #ff9a52;outline-offset:2px}
+.escena{display:grid;gap:16px}
+@media(min-width:900px){.escena{grid-template-columns:minmax(0,1fr) 340px}}
+.visor{position:relative;height:clamp(300px,56svh,600px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 45% 35%,#f4f1eb,#cfc9bd)}
+@media(min-width:900px){.visor{height:clamp(420px,76svh,720px)}}
+.visor canvas{display:block;width:100%;height:100%;touch-action:none}
+.visor img{width:100%;height:100%;object-fit:contain}
+.estado{position:absolute;inset:auto 12px 12px 12px;background:rgba(27,31,42,.86);color:#fff;border-radius:8px;padding:10px 12px;font-size:14px}
+.ayuda{position:absolute;left:12px;top:10px;font-size:13px;color:#4c5262;pointer-events:none}
+.ctrl{display:grid;gap:14px;align-content:start}
+.ctrl label{font-size:14px;color:#c9c6bf;display:block;margin-bottom:4px}
+input[type=range]{width:100%;height:44px;accent-color:#ff7a2b;margin:0}
+.fila{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid #59606f;background:var(--gr2);color:var(--crema);padding:0 12px}
+.btn[aria-pressed=true]{background:#ff7a2b;border-color:#ff7a2b;color:#1b1f2a}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #59606f;background:none;color:var(--crema);padding:0 11px;font-weight:500;font-size:14px}
+.chip i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(255,255,255,.35);flex:none}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.cajetin{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));border:1.5px solid var(--ink);background:var(--panel)}
+.cajetin div{padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cajetin b{display:block;font:700 20px/1.15 "Barlow Semi Condensed",sans-serif}
+.cajetin span{font-size:13px;color:var(--muted)}
+.cajetin .ok b{color:var(--acc)}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:12px 0 4px;margin-top:14px;border-top:1px solid var(--line)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 10px;border-radius:8px}
+.nav a:hover{background:var(--accbg)}
+section{border-top:1px solid var(--line)}
+.dos{display:grid;gap:8px 40px}
+@media(min-width:900px){.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gal{position:relative}
+.pista{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.pista figure{flex:0 0 86%;scroll-snap-align:start;margin:0}
+@media(min-width:720px){.pista figure{flex-basis:calc(50% - 7px)}}
+@media(min-width:1100px){.pista figure{flex-basis:calc(33.333% - 10px)}}
+.abrir{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f4f2ee;cursor:zoom-in}
+.abrir img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain}
+.gal[data-gal=planos] .abrir img{aspect-ratio:2.5/1}
+figcaption{font-size:14px;color:var(--muted);padding:6px 2px}
+.galnav{display:flex;align-items:center;gap:10px;margin-top:4px}
+.galnav .btn{background:var(--panel);color:var(--ink);border-color:var(--line);min-width:44px}
+.galnav span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 18px;background:var(--panel)}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font:600 14px Barlow,sans-serif;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accbg);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+ol.pasos{padding-left:0;list-style:none;counter-reset:p;margin:0;display:grid;gap:10px;max-width:80ch}
+ol.pasos li{counter-increment:p;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px}
+ol.pasos li::before{content:counter(p);font:700 20px/1.2 "Barlow Semi Condensed",sans-serif;color:var(--acc)}
+.nota{font-size:14px;color:var(--muted)}
+.aviso{border-left:4px solid var(--acc);background:var(--accbg);padding:12px 14px;border-radius:0 8px 8px 0;margin:8px 0 16px;max-width:80ch}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0}
+pre code{background:none;padding:0}
+.copiar{margin:8px 0 0}
+.primero{background:var(--gr);color:var(--crema);border:0}
+.primero h2{color:#fff}
+.primero ol.pasos li::before{color:#ff9a52}
+.primero .nota{color:#c9c6bf}
+footer{font-size:14px;color:var(--muted)}
+#lb{position:fixed;inset:0;z-index:10;background:#0c0e12;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#lb[hidden]{display:none}
+.lbbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px max(16px,env(safe-area-inset-left,0px));align-items:center}
+.lbbar span{color:#d8d4cc;font-size:14px;flex:1 1 12em}
+#lbzona{overflow:auto;display:grid;place-items:center;padding:8px}
+#lbzona img{max-width:100%;max-height:100%;background:#f4f2ee;border-radius:6px;cursor:zoom-in}
+#lbzona.zoom{place-items:start}
+#lbzona.zoom img{max-width:none;max-height:none;width:260%;cursor:zoom-out}
+@media(min-width:900px){#lbzona.zoom img{width:160%}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0 2px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--muted)}.stack td:first-child{padding-left:0;font-weight:600;font-size:14px}.stack td:first-child::before{content:none}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="cab band">
+  <div class="in">
+    <div class="top">
+      <div>
+        <h1>Carcasa ESP32</h1>
+        <p>Base, tapa y 6 capuchones para un gadget de bolsillo con pantalla OLED, RFID, infrarrojo y cruceta. Diseño paramétrico en OpenSCAD, verificado sin choques.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Pantalla">
+        <button type="button" data-v="13" aria-pressed="true">OLED 1,3″</button>
+        <button type="button" data-v="242" aria-pressed="false">OLED 2,42″</button>
+      </div>
+    </div>
+    <div class="escena">
+      <div class="visor" id="visor">
+        <div class="ayuda">Arrastrá para girar · pellizcá para acercar</div>
+        <div class="estado" id="estado">Cargando el visor 3D…</div>
+      </div>
+      <div class="ctrl">
+        <div>
+          <label for="expl">Explotar por capas</label>
+          <input type="range" id="expl" min="0" max="100" value="0">
+        </div>
+        <div class="fila">
+          <button type="button" class="btn" id="transp" aria-pressed="false">Carcasa transparente</button>
+        </div>
+        <div>
+          <label>Vista</label>
+          <div class="fila" id="vistas3d">
+            <button type="button" class="btn" data-vista="iso">3D</button>
+            <button type="button" class="btn" data-vista="arriba">Arriba</button>
+            <button type="button" class="btn" data-vista="abajo">Abajo</button>
+            <button type="button" class="btn" data-vista="frente">Frente</button>
+            <button type="button" class="btn" data-vista="atras">Atrás</button>
+          </div>
+        </div>
+        <div>
+          <label>Piezas (tocá para ocultar)</label>
+          <div class="fila" id="chips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="band" style="padding-bottom:8px">
+  <div class="in">
+    <div class="cajetin">
+      <div><span>Exterior</span><b>120 × 50 × 28 mm</b></div>
+      <div><span>A imprimir</span><b>Base, tapa, 6 capuchones</b></div>
+      <div><span>Cierre</span><b>4 × M3 × 8 con insertos</b></div>
+      <div><span>Material</span><b>PLA o PETG · ~50 g</b></div>
+      <div><span>Soportes</span><b>Ninguno</b></div>
+      <div class="ok"><span>Verificación (7 cruces, 2 pantallas)</span><b>0 choques</b></div>
+    </div>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#vistas">Vistas</a><a href="#planos">Planos</a><a href="#medidas">Medidas</a><a href="#interior">Interior</a><a href="#recortes">Recortes</a><a href="#compras">Piezas y ferretería</a><a href="#armado">Armado</a><a href="#impresion">Impresión</a><a href="#choques">Choques</a><a href="#calibre">Qué medir</a><a href="#cambios">Cambios</a><a href="#primero">Qué imprimir primero</a><a href="#archivos">Archivos</a>
+    </nav>
+  </div>
+</div>
+
+<section class="band" id="vistas"><div class="in">
+  <h2>Vistas renderizadas</h2>
+  <div class="gal" data-gal="vistas"><div class="pista" tabindex="0" aria-label="Vistas"></div>
+    <div class="galnav"><button type="button" class="btn prev" aria-label="Anterior">‹</button><button type="button" class="btn next" aria-label="Siguiente">›</button><span></span></div></div>
+</div></section>
+
+<section class="band" id="planos"><div class="in">
+  <h2>Planos acotados</h2>
+  <p class="nota">Tocá un plano para verlo grande y otra vez para ampliarlo.</p>
+  <div class="gal" data-gal="planos"><div class="pista" tabindex="0" aria-label="Planos"></div>
+    <div class="galnav"><button type="button" class="btn prev" aria-label="Anterior">‹</button><button type="button" class="btn next" aria-label="Siguiente">›</button><span></span></div></div>
+</div></section>
+
+<section class="band" id="medidas"><div class="in">
+  <h2>Por fuera: 120 × 50 × 28 mm, paredes de 2 mm</h2>
+  <p>Origen en la esquina exterior trasera-izquierda-inferior. X = largo (0 = izquierda, lado pantalla), Y = ancho (0 = trasera, la que queda hacia vos; 50 = frontal, donde va el infrarrojo), Z = alto (0 = cara de abajo).</p>
+  <div class="dos">
+    <div>
+      <table class="stack"><thead><tr><th>Medida</th><th>Valor</th><th>Variable</th></tr></thead><tbody>
+        <tr><td>Alto con las direcciones</td><td>30 mm</td><td><code>cap_sobresale_dir</code></td></tr>
+        <tr><td>Alto de la base</td><td>23 mm (unión en Z 23)</td><td><code>alto - tapa_alto</code></td></tr>
+        <tr><td>Alto de la tapa</td><td>5 mm + reborde de 2,5 que entra en la base</td><td><code>tapa_alto</code>, <code>reborde_alto</code></td></tr>
+        <tr><td>Radio de esquinas</td><td>8 mm</td><td><code>radio_esq</code></td></tr>
+        <tr><td>Paredes / piso / placa de la tapa</td><td>2,0 / 1,6 / 2,4 mm</td><td><code>pared</code>, <code>piso</code>, <code>tapa_esp</code></td></tr>
+        <tr><td>Chaflanes</td><td>1,2 abajo y arriba, 0,6 en la unión</td><td><code>chaflan_*</code></td></tr>
+        <tr><td>Interior útil</td><td>116 × 46 × 24 mm</td><td>—</td></tr>
+        <tr><td>Holgura de encastres</td><td>0,3 mm por lado</td><td><code>holgura</code></td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <table><thead><tr><th>Nivel</th><th>Z (mm)</th></tr></thead><tbody>
+        <tr><td>Cara interior del piso</td><td class="n">1,6</td></tr>
+        <tr><td>RC522 / batería</td><td class="n">1,6 – 5,1 / 6,6</td></tr>
+        <tr><td>Placa perforada</td><td class="n">10,6 – 12,2</td></tr>
+        <tr><td>Placa de botones</td><td class="n">17,6 – 19,2</td></tr>
+        <tr><td>Tope del ESP32</td><td class="n">20,2</td></tr>
+        <tr><td>OLED 1,3″ / 2,42″</td><td class="n">22,4 – 26,4 / 22,0 – 26,8</td></tr>
+        <tr><td>Unión base/tapa</td><td class="n">23,0</td></tr>
+        <tr><td>Cara interior de la tapa</td><td class="n">25,6</td></tr>
+        <tr><td>Cara de arriba</td><td class="n">28,0</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="interior"><div class="in">
+  <h2>Adentro: tres pisos de piezas</h2>
+  <div class="dos">
+    <div>
+      <h3>Abajo, sobre el piso</h3>
+      <table class="stack"><thead><tr><th>Pieza</th><th>Lugar (X · Y)</th><th>Sujeción</th></tr></thead><tbody>
+        <tr><td>RC522 60 × 40</td><td>X 9,5–69,5 · Y 5–45</td><td>Topes + doble faz, antena hacia abajo, sin pines (cables soldados).</td></tr>
+        <tr><td>LiPo 503035</td><td>X 75–110 · Y 10–40</td><td>Corral de 2,5 mm en 3 lados + doble faz; el cable sale a la izquierda.</td></tr>
+        <tr><td>Interruptor 10 × 5 × 5</td><td>X 113–118 · Y 11,5–21,5</td><td>Cuna en la pared derecha, palanquita por la ranura, gota de pegamento.</td></tr>
+      </tbody></table>
+      <h3>Bajo la tapa</h3>
+      <table class="stack"><thead><tr><th>Pieza</th><th>Lugar</th><th>Sujeción</th></tr></thead><tbody>
+        <tr><td>OLED 1,3″</td><td>Centro X 30 · Y 25</td><td>4 escuadras + bolsillo de 0,8 mm para el vidrio; gotas de silicona. Opción <code>oled_pernos</code>.</td></tr>
+        <tr><td>Placa de botones ~34,7 × 32,7</td><td>X 76,6–111,3 · Y 7,8–40,4</td><td>3 postes Ø5 con tornillos M2 × 6.</td></tr>
+        <tr><td>6 pulsadores 6 × 6 × 5</td><td>OK en X 92 · Y 25</td><td>Direcciones a 10,16 mm; Volver a +14 ; −12 del OK.</td></tr>
+        <tr><td>LED RGB 5 mm</td><td>X 54 · Y 42</td><td>Tubo en la tapa; la pestañita hace tope.</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h3>En el medio: la placa perforada 100 × 42</h3>
+      <p>Apoya en 8 pestañas a 45° (X 18, 46, 74, 96, en las paredes trasera y frontal) y en 2 separadores del piso. La frenan desde arriba los pisadores de la tapa, la tira GPIO y el micro-USB en sus ranuras. Medidas relativas a la esquina trasera-izquierda de la placa, mirándola del lado de los componentes:</p>
+      <table class="stack"><thead><tr><th>Pieza</th><th>X</th><th>Y</th><th>Nota</th></tr></thead><tbody>
+        <tr><td>Muescas</td><td>0–6,5</td><td>0–4,8 y 37,2–42</td><td>Esquinas izquierdas, para las columnas.</td></tr>
+        <tr><td>ESP32 (PCB 55 × 28)</td><td>0,7–55,7</td><td>6–34</td><td>USB-C al borde izquierdo; PCB a 2,5 mm sobre la placa.</td></tr>
+        <tr><td>Cargador 17 × 25</td><td>56,7–73,7</td><td>−0,9–24,1</td><td>Micro-USB al borde trasero (sobresale 0,9).</td></tr>
+        <tr><td>Buzzer Ø12</td><td>65,2</td><td>32</td><td>Centro. Con 2,42″: 62,7 ; 34.</td></tr>
+        <tr><td>LED IR (acostado)</td><td>47,7</td><td>punta 43,7</td><td>0,3 mm sobre la placa, mirando al frente.</td></tr>
+        <tr><td>Receptor IR</td><td>35,7</td><td>frente 43,7</td><td>Igual que el LED.</td></tr>
+        <tr><td>Tira GPIO 1 × 8 acodada</td><td>77,5–97,9</td><td>−1,5–7</td><td>Boca hacia la pared trasera.</td></tr>
+        <tr><td>Sin soldaduras (abajo)</td><td>—</td><td>0–4 y 38–42</td><td>Ahí apoyan las pestañas; patas a ras (≤ 2 mm).</td></tr>
+        <tr><td>Círculos libres Ø5 (abajo)</td><td>69,95</td><td>12 y 30</td><td>Ahí apoyan los separadores.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="recortes"><div class="in">
+  <h2>Cada recorte, con su medida</h2>
+  <h3>Paredes de la base (hueco ya con holgura)</h3>
+  <table class="stack"><thead><tr><th>Recorte</th><th>Pared</th><th>Centro</th><th>Tamaño</th></tr></thead><tbody>
+    <tr><td>USB-C del ESP32</td><td>Izquierda</td><td>Y 24 · Z 17,95</td><td>13,1 × 7,6, radio 1,8 (pasa la funda del cable)</td></tr>
+    <tr><td>Micro-USB del cargador</td><td>Trasera</td><td>X 67,5 · Z 14,8</td><td>11,6 × 7,6, radio 1,8</td></tr>
+    <tr><td>Expansión GPIO 8 pines</td><td>Trasera</td><td>X 90 · Z 13,47</td><td>20,9 × 3,1 (<code>gpio_on = false</code> la cierra)</td></tr>
+    <tr><td>Ranura del interruptor</td><td>Derecha</td><td>Y 16,5 · Z 5,6</td><td>5,6 × 2,6</td></tr>
+    <tr><td>Lanyard (túnel en U)</td><td>Derecha</td><td>Y 30,5 y 37,5 · Z 5</td><td>Ø3,2</td></tr>
+    <tr><td>LED infrarrojo</td><td>Frontal</td><td>X 50 · Z 15</td><td>Ø5,6</td></tr>
+    <tr><td>Receptor infrarrojo</td><td>Frontal</td><td>X 38 · Z 15</td><td>6,6 × 5,6</td></tr>
+    <tr><td>Sonido (sólo 2,42″)</td><td>Frontal</td><td>X 59,8–70,2 · Z 17,4</td><td>5 ranuras de 1,2 × 6 cada 2,6</td></tr>
+    <tr><td>Grabado RFID</td><td>Piso, por abajo</td><td>Zona del RC522</td><td>0,4 de profundidad</td></tr>
+  </tbody></table>
+  <div class="dos">
+    <div>
+      <h3>Tapa con OLED 1,3″</h3>
+      <table class="stack"><thead><tr><th>Recorte</th><th>Centro X ; Y</th><th>Tamaño</th></tr></thead><tbody>
+        <tr><td>Ventana</td><td>30 ; 24</td><td>30,1 × 15,6, chaflán 1 mm</td></tr>
+        <tr><td>Bolsillo del vidrio</td><td>30 ; 22,5</td><td>35,1 × 23,6 × 0,8</td></tr>
+        <tr><td>OK</td><td>92 ; 25</td><td>Ø9,1</td></tr>
+        <tr><td>4 direcciones</td><td>alrededor del OK</td><td>Arcos de radio 6,5–14,8, 56°</td></tr>
+        <tr><td>Volver</td><td>106 ; 13</td><td>Ø7,6</td></tr>
+        <tr><td>LED RGB</td><td>54 ; 42</td><td>Ø5,3 con tubo</td></tr>
+        <tr><td>Sonido</td><td>67,5 ; 36</td><td>13 agujeros Ø1,5, paso 2,3</td></tr>
+        <tr><td>Tornillos</td><td>a 5 mm de los bordes</td><td>Ø3,4 + cabeza Ø6 × 3</td></tr>
+        <tr><td>Pilotos M2</td><td>OK + (−10 ; 10), (10 ; 10), (−10 ; −10)</td><td>Ø1,6 en postes Ø5</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h3>Tapa con OLED 2,42″</h3>
+      <table class="stack"><thead><tr><th>Recorte</th><th>Centro X ; Y</th><th>Tamaño</th></tr></thead><tbody>
+        <tr><td>Ventana</td><td>40,5 ; 24</td><td>55,6 × 28,1, chaflán 1 mm</td></tr>
+        <tr><td>Bolsillo del vidrio</td><td>40,5 ; 23,5</td><td>60,6 × 34,6 × 1,2</td></tr>
+        <tr><td>OK y direcciones</td><td>93 ; 25</td><td>Como la 1,3″</td></tr>
+        <tr><td>Volver</td><td>107 ; 13</td><td>Ø7,6</td></tr>
+        <tr><td>LED RGB</td><td>74,3 ; 42</td><td>Ø5,3, sin tubo (pegarlo)</td></tr>
+        <tr><td>Sonido</td><td>—</td><td>Por la pared frontal</td></tr>
+      </tbody></table>
+      <p class="nota">El reborde de la tapa tiene muescas en los mismos lugares que los recortes de las paredes y en las 4 columnas.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="compras"><div class="in">
+  <h2>Qué imprimir y qué comprar</h2>
+  <div class="dos">
+    <div>
+      <h3>Piezas impresas</h3>
+      <table class="stack"><thead><tr><th>Pieza</th><th>Cant.</th><th>Orientación</th></tr></thead><tbody>
+        <tr><td>Base (<code>stl/base.stl</code>)</td><td>1</td><td>Piso contra la cama, como sale.</td></tr>
+        <tr><td>Tapa (<code>stl/tapa.stl</code>)</td><td>1</td><td>Boca abajo: girala 180° en el laminador.</td></tr>
+        <tr><td>Capuchones (<code>stl/capuchones.stl</code>)</td><td>4 + OK + Volver</td><td>Pestaña contra la cama, como salen.</td></tr>
+      </tbody></table>
+      <p class="nota">Separadores, pestañas, pisadores, postes, escuadras y el corral salen impresos con la base o la tapa. Con 2,42″ usá los STL de <code>stl/variante_242/</code>.</p>
+    </div>
+    <div>
+      <h3>Ferretería</h3>
+      <table class="stack"><thead><tr><th>Ítem</th><th>Cant.</th><th>Para qué</th></tr></thead><tbody>
+        <tr><td>Tornillo M3 × 8 Allen DIN 912</td><td>4</td><td>Cierre; entra 6 mm en la columna.</td></tr>
+        <tr><td>Inserto térmico M3 (≤ 5,7 de largo)</td><td>4</td><td>Agujero Ø4,0 × 6. Sin insertos: <code>tornillo_tipo = "autorroscante"</code>.</td></tr>
+        <tr><td>Tornillo M2 × 6 autorroscante</td><td>3</td><td>Placa de botones.</td></tr>
+        <tr><td>Pulsador táctil 6 × 6, alto 5</td><td>6</td><td>Otro alto: cambiá <code>puls_alto</code>.</td></tr>
+        <tr><td>Placa perforada paso 2,54</td><td>100 × 42 y ~35 × 33</td><td>Principal (con muescas) y de botones (3 agujeros Ø2,2).</td></tr>
+        <tr><td>Tira hembra acodada 1 × 8</td><td>1</td><td>Puerto de expansión.</td></tr>
+        <tr><td>Doble faz fina, termofusible o silicona</td><td>—</td><td>RC522, batería, OLED, LED, interruptor.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="armado"><div class="in">
+  <h2>Armado en 12 pasos</h2>
+  <ol class="pasos">
+    <li><div><b>Prueba de tapa.</b> Imprimí la tapa y los capuchones primero (ver “Qué imprimir primero”).</div></li>
+    <li><div><b>Insertos.</b> Con el soldador a ~200 °C (PLA) o ~230 °C (PETG), derechos y al ras en las 4 columnas.</div></li>
+    <li><div><b>RC522.</b> Cables soldados directo a los pads. Doble faz contra el piso, a la izquierda, entre los topes, antena hacia abajo.</div></li>
+    <li><div><b>Batería.</b> Doble faz, dentro del corral de la derecha, cable hacia la izquierda.</div></li>
+    <li><div><b>Interruptor.</b> En su cuna con la palanquita en la ranura; probá que corra 3 mm y fijalo con una gota.</div></li>
+    <li><div><b>Placa perforada.</b> Cortá las 2 muescas de 6,5 × 4,8. Soldá ESP32, cargador, buzzer, IR y tira GPIO según la tabla de “Interior”. Patas a ras por abajo y zonas libres respetadas.</div></li>
+    <li><div><b>Presentá la placa.</b> Entrala inclinada, primero el lado del USB-C, y bajala hasta las pestañas y los separadores. Conectá batería, interruptor y RC522.</div></li>
+    <li><div><b>OLED.</b> Tapa boca abajo, módulo entre las escuadras con el vidrio en su bolsillo, 4 gotas en las esquinas. Pines cortados o cables directos.</div></li>
+    <li><div><b>LED RGB.</b> En su tubo desde adentro hasta que la pestañita haga tope; una gota.</div></li>
+    <li><div><b>Capuchones.</b> Con la tapa boca abajo, los 6 en sus agujeros, flechas hacia afuera de la cruceta. La pestaña queda adentro.</div></li>
+    <li><div><b>Placa de botones.</b> Pulsadores soldados (OK al centro, direcciones a 10,16 mm, Volver a 14 a la derecha y 12 hacia atrás). Usá la tapa como plantilla para marcar los 3 agujeros y atornillá con los M2 × 6.</div></li>
+    <li><div><b>Cierre.</b> Conectá la tapa al ESP32, que ningún cable pise el reborde, y poné los 4 M3 × 8 sin apretar de más.</div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="impresion"><div class="in">
+  <h2>Impresión sin soportes</h2>
+  <div class="dos">
+    <table class="stack"><thead><tr><th>Ajuste</th><th>Recomendado</th></tr></thead><tbody>
+      <tr><td>Material</td><td>PLA; PETG si va al sol o al auto. Nada con metal o carbono en la base: desafina el RC522.</td></tr>
+      <tr><td>Capa</td><td>0,2 mm; 0,12–0,16 para los capuchones. Si cambiás, poné lo mismo en <code>capa</code>.</td></tr>
+      <tr><td>Perímetros</td><td>3 (4 con tornillos autorroscantes)</td></tr>
+      <tr><td>Arriba / abajo</td><td>5 / 5 capas (el piso de 1,6 queda macizo)</td></tr>
+      <tr><td>Relleno</td><td>20–25 % giroide o grilla</td></tr>
+      <tr><td>Soportes y brim</td><td>Ninguno: pestañas a 45°, capas puente en los tornillos y chaflanes en la cama.</td></tr>
+      <tr><td>Primera capa</td><td>Lenta en la tapa: es la cara que se ve.</td></tr>
+    </tbody></table>
+    <table><thead><tr><th>Pieza</th><th>Volumen</th><th>PLA</th></tr></thead><tbody>
+      <tr><td>Base</td><td class="n">26,2 cm³</td><td class="n">~30 g</td></tr>
+      <tr><td>Tapa 1,3″</td><td class="n">15,6 cm³</td><td class="n">~18 g</td></tr>
+      <tr><td>Tapa 2,42″</td><td class="n">12,4 cm³</td><td class="n">~14 g</td></tr>
+      <tr><td>6 capuchones</td><td class="n">2,4 cm³</td><td class="n">~3 g</td></tr>
+      <tr><td><b>Total con 1,3″</b></td><td></td><td class="n"><b>~50 g</b></td></tr>
+    </tbody></table>
+  </div>
+</div></section>
+
+<section class="band" id="choques"><div class="in">
+  <h2>Cero choques, con luces chicas a propósito</h2>
+  <p><code>verificar.sh</code> compara las piezas internas como bloques de medida real y además calcula 7 intersecciones geométricas reales (base, tapa, internos, capuchones y tornillos). En las dos pantallas todas dan OK: sólo hay apoyos de volumen cero, como la placa sobre las pestañas.</p>
+  <table class="stack"><thead><tr><th>Par</th><th>Luz</th><th>Comentario</th></tr></thead><tbody>
+    <tr><td>Pulsadores ↔ capuchones</td><td class="n">0,2 mm</td><td>Recorrido muerto mínimo sin apretar el botón.</td></tr>
+    <tr><td>LED IR / receptor ↔ placa</td><td class="n">0,3 mm</td><td>Acostados apenas sobre la placa.</td></tr>
+    <tr><td>ESP32 ↔ funda USB-C</td><td class="n">0,45 mm</td><td>La funda entra hasta el conector.</td></tr>
+    <tr><td>Cargador ↔ placa de botones</td><td class="n">0,59 mm</td><td>En X.</td></tr>
+    <tr><td>ESP32 ↔ OLED</td><td class="n">2,2 / 1,8 mm</td><td>1,3″ / 2,42″.</td></tr>
+    <tr><td>RC522 ↔ soldaduras</td><td class="n">3,5 mm</td><td></td></tr>
+    <tr><td>Batería ↔ soldaduras</td><td class="n">2,0 mm</td><td></td></tr>
+    <tr><td>Buzzer ↔ OLED 2,42″</td><td class="n">0,3 mm</td><td>Justo: si conseguís un buzzer de 8,5 mm de alto, mejor.</td></tr>
+    <tr><td>LED RGB ↔ OLED, buzzer y placa de botones (2,42″)</td><td class="n">0,4 mm</td><td></td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band" id="calibre"><div class="in">
+  <h2>Qué medir con calibre antes de imprimir</h2>
+  <p>Corregí estos valores en <code>parametros.scad</code>; todo lo demás se recalcula solo. Después corré <code>./verificar.sh</code>.</p>
+  <table class="stack"><thead><tr><th>Qué medir</th><th>Cómo</th><th>Variable</th><th>Ahora</th></tr></thead><tbody>
+    <tr><td>Holgura</td><td>Después de la prueba de tapa: capuchones que bailan → bajar; que traban → subir</td><td><code>holgura</code></td><td>0,3</td></tr>
+    <tr><td>RC522</td><td>Largo, ancho y alto con componentes, sin pines</td><td><code>rc_x</code> <code>rc_y</code> <code>rc_z</code></td><td>60 × 40 × 3,5</td></tr>
+    <tr><td>Batería</td><td>Largo, ancho y espesor con la doble faz</td><td><code>bat_x</code> <code>bat_y</code> <code>bat_z</code></td><td>35 × 30 × 5</td></tr>
+    <tr><td>Interruptor</td><td>Cuerpo: profundidad, largo, alto</td><td><code>sw_x</code> <code>sw_y</code> <code>sw_z</code></td><td>5 × 10 × 5</td></tr>
+    <tr><td>Palanca del interruptor</td><td>Ancho, alto y recorrido de punta a punta</td><td><code>sw_palanca_y</code> <code>sw_palanca_z</code> <code>sw_carrera</code></td><td>2 × 2, carrera 3</td></tr>
+    <tr><td>Placa perforada</td><td>Largo, ancho, espesor</td><td><code>pp_x</code> <code>pp_y</code> <code>pp_esp</code></td><td>100 × 42 × 1,6</td></tr>
+    <tr><td>ESP32</td><td>PCB largo × ancho</td><td><code>esp_x</code> <code>esp_y</code></td><td>55 × 28</td></tr>
+    <tr><td>ESP32, alturas</td><td>Alto total sobre la perforada; cara de abajo del PCB sobre la perforada</td><td><code>esp_alto</code> <code>esp_pcb_z</code></td><td>8 ; 2,5</td></tr>
+    <tr><td>USB-C de la placa</td><td>Ancho, alto y cuánto sobresale del PCB</td><td><code>usbc_ancho</code> <code>usbc_alto</code> <code>usbc_vuela</code></td><td>9 × 3,3 ; 0,5</td></tr>
+    <tr><td>Funda de tu cable USB-C</td><td>Ancho y alto de la parte plástica</td><td><code>usbc_ficha_ancho</code> <code>usbc_ficha_alto</code></td><td>12,5 × 7</td></tr>
+    <tr><td>Cargador</td><td>Ancho (lado del conector), largo, espesor del PCB, alto total</td><td><code>carga_x</code> <code>carga_y</code> <code>carga_pcb</code> <code>carga_alto</code></td><td>17 × 25 × 1,2 × 5</td></tr>
+    <tr><td>Micro-USB del cargador</td><td>Ancho, alto y cuánto sobresale</td><td><code>musb_ancho</code> <code>musb_alto</code> <code>musb_vuela</code></td><td>7,6 × 2,8 ; 0,6</td></tr>
+    <tr><td>Funda de tu cable micro-USB</td><td>Ancho y alto</td><td><code>musb_ficha_ancho</code> <code>musb_ficha_alto</code></td><td>11 × 7</td></tr>
+    <tr><td>Buzzer</td><td>Diámetro y alto</td><td><code>buz_d</code> <code>buz_h</code></td><td>12 × 9,5</td></tr>
+    <tr><td>LED IR</td><td>Diámetro y largo del cuerpo</td><td><code>irled_d</code> <code>irled_largo</code></td><td>5 ; 8,6</td></tr>
+    <tr><td>Receptor IR</td><td>Ancho y alto de la cara de afuera, profundidad</td><td><code>irrx_ancho</code> <code>irrx_alto</code> <code>irrx_prof</code></td><td>6 × 5 × 6</td></tr>
+    <tr><td>Tira GPIO acodada</td><td>Largo del cuerpo hacia adentro, alto del plástico</td><td><code>gpio_prof</code> <code>gpio_cuerpo</code></td><td>8,5 ; 2,54</td></tr>
+    <tr><td>OLED 1,3″, módulo</td><td>PCB ancho × alto; alto total (vidrio + PCB + componentes)</td><td><code>o13_mod</code> <code>o13_alto</code></td><td>35 × 33 ; 4</td></tr>
+    <tr><td>OLED 1,3″, vidrio</td><td>Tamaño, espesor y corrimiento de su centro respecto del PCB</td><td><code>o13_vidrio</code> <code>o13_vidrio_h</code> <code>o13_vidrio_d</code></td><td>34,5 × 23 ; 1,6 ; (0 ; −2,5)</td></tr>
+    <tr><td>OLED 1,3″, zona visible</td><td>Rectángulo de píxeles prendidos y su corrimiento</td><td><code>o13_vis</code> <code>o13_vis_d</code></td><td>29,5 × 15 ; (0 ; −1)</td></tr>
+    <tr><td>OLED 1,3″, agujeros</td><td>Separación entre centros y diámetro (sólo con <code>oled_pernos</code>)</td><td><code>o13_agujeros</code> <code>o13_agujero_d</code></td><td>30,4 × 28,5 ; Ø2</td></tr>
+    <tr><td>OLED 2,42″</td><td>Lo mismo que la 1,3″</td><td><code>o24_*</code></td><td>ver archivo</td></tr>
+    <tr><td>Pulsadores</td><td>Lado y alto total (placa → punta)</td><td><code>puls_lado</code> <code>puls_alto</code></td><td>6 ; 5</td></tr>
+    <tr><td>Placa de botones</td><td>Espesor</td><td><code>pb_esp</code></td><td>1,6</td></tr>
+    <tr><td>LED RGB</td><td>Diámetro, alto total, pestañita</td><td><code>led_d</code> <code>led_alto</code> <code>led_ala_d</code></td><td>5 ; 8,6 ; 5,8</td></tr>
+    <tr><td>Tornillos M3</td><td>Diámetro y alto de la cabeza</td><td><code>cabeza_d</code> <code>cabeza_alto</code></td><td>6 (alojamiento) ; 3</td></tr>
+    <tr><td>Insertos M3</td><td>Agujero que pide el fabricante; largo + 0,5</td><td><code>inserto_d</code> <code>inserto_prof</code></td><td>4,0 ; 6</td></tr>
+  </tbody></table>
+  <p class="nota">La zona visible del OLED se mide mejor con la pantalla prendida mostrando un rectángulo lleno. Si el vidrio no está centrado en el PCB, su corrimiento es lo que más importa para que la ventana coincida.</p>
+</div></section>
+
+<section class="band" id="cambios"><div class="in">
+  <h2>Lo que cambió respecto del pedido</h2>
+  <table class="stack"><thead><tr><th>Pedido</th><th>Cómo quedó</th><th>Por qué</th></tr></thead><tbody>
+    <tr><td>USB-C del ESP32 en la pared trasera</td><td>Pared izquierda (lado pantalla)</td><td>El ESP32 mide 55 mm y el interior tiene 46 de ancho: no entra atravesado.</td></tr>
+    <tr><td>Micro-USB del cargador en una pared lateral</td><td>Pared trasera, X 67,5</td><td>La derecha la ocupan el interruptor, el lanyard y la placa de botones.</td></tr>
+    <tr><td>Placa perforada 100 × 42</td><td>Igual, con 2 muescas de 6,5 × 4,8</td><td>Va contra la pared izquierda para que llegue el USB-C; ahí caen las columnas.</td></tr>
+    <tr><td>Sonido del buzzer en tapa o pared</td><td>Tapa con 1,3″; pared frontal con 2,42″</td><td>Con la 2,42″ el buzzer queda bajo la pantalla.</td></tr>
+    <tr><td>Tubo del LED RGB</td><td>Sólo con 1,3″</td><td>Con la 2,42″ no hay lugar entre pantalla y placa de botones.</td></tr>
+  </tbody></table>
+  <p class="nota">Con <code>pantalla = "2.42"</code> sólo cambia la tapa: ventana 55,6 × 28,1, cruceta 1 mm a la derecha, LED en X 74,3, sonido por la pared frontal y 2 pisadores en lugar de 3. Las medidas exteriores son las mismas.</p>
+</div></section>
+
+<section class="band primero" id="primero"><div class="in">
+  <h2>Qué imprimir primero</h2>
+  <ol class="pasos">
+    <li><div><b>Sólo la tapa y los capuchones.</b> Revisá que la ventana coincida con la zona visible de tu OLED (prendida, con un rectángulo lleno), que el módulo entre justo entre las escuadras, que los capuchones bajen sin trabarse ni bailar y que cada botón haga clic con la placa atornillada.</div></li>
+    <li><div><b>Corregí y verificá.</b> Pasá tus medidas a <code>parametros.scad</code>, regenerá y corré <code>./verificar.sh</code>.</div></li>
+    <li><div><b>Recién ahí la base</b>, que es la impresión larga, y una tapa nueva si cambiaste algo.</div></li>
+  </ol>
+</div></section>
+
+<footer class="band" id="archivos"><div class="in">
+  <h2 style="color:var(--ink)">Archivos</h2>
+  <p>STL, código OpenSCAD y esta guía en Markdown están en la rama del repositorio: <a href="https://github.com/llegael123-sys/mine/tree/claude/esp32-flipper-housing-qndxzy/carcasa-esp32">carcasa-esp32 en GitHub</a>. Para regenerar en la computadora:</p>
+  <pre><code id="cmds">./generar.sh                  # STL + PNG con la pantalla de parametros.scad
+PANTALLA=2.42 ./generar.sh    # variante 2,42″
+./verificar.sh                # chequeo de choques</code></pre>
+  <button type="button" class="btn copiar" id="copiar" style="background:var(--panel);color:var(--ink);border-color:var(--line)">Copiar comandos</button>
+</div></footer>
+
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+  <div class="lbbar"><span id="lbcap"></span>
+    <button type="button" class="btn" id="lbant" aria-label="Anterior">‹</button>
+    <button type="button" class="btn" id="lbsig" aria-label="Siguiente">›</button>
+    <button type="button" class="btn" id="lbzoom" aria-pressed="false">Ampliar</button>
+    <button type="button" class="btn" id="lbcerrar">Cerrar</button></div>
+  <div id="lbzona"><img id="lbimg" alt=""></div>
+</div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+for (const c of document.querySelectorAll('.stack td')) {
+  let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan;
+  const h = c.closest('table').rows[0].cells[i]; c.dataset.l = h ? h.textContent : '';
+}
+const RUTA = { '13': 'png/', '242': 'png/variante_242/' };
+const VISTAS = [
+  ['05_ensamble_cerrado', 'Ensamble cerrado'], ['06_ensamble_explotado', 'Ensamble explotado'],
+  ['07_ensamble_transparente', 'Carcasa transparente con las piezas'], ['08_interior_sin_tapa', 'Interior sin la tapa'],
+  ['14_distribucion_arriba', 'Distribución vista desde arriba'], ['01_base_iso', 'Base desde arriba'],
+  ['02_base_abajo', 'Base desde abajo (grabado RFID)'], ['03_tapa_iso', 'Tapa desde arriba'],
+  ['04_tapa_abajo', 'Tapa por dentro'], ['09_vista_arriba', 'Vista de arriba'], ['10_vista_frente', 'Frente (infrarrojo)'],
+  ['13_vista_trasera', 'Trasera (micro-USB y GPIO)'], ['11_vista_costado_derecho', 'Costado derecho (interruptor y lanyard)'],
+  ['12_vista_costado_izquierdo', 'Costado izquierdo (USB-C)'], ['15_capuchones', 'Placa de capuchones']];
+const PLANOS = [
+  ['P1_seccion_longitudinal', 'Corte longitudinal'], ['P2_seccion_pantalla', 'Corte por la pantalla'],
+  ['P3_seccion_cruceta', 'Corte por la cruceta'], ['P4_planta_tapa', 'Planta de la tapa'],
+  ['P5_pared_trasera', 'Pared trasera'], ['P6_pared_frontal', 'Pared frontal'],
+  ['P7_pared_izquierda', 'Pared izquierda'], ['P8_pared_derecha', 'Pared derecha']];
+const GAL = { vistas: [VISTAS, ''], planos: [PLANOS, 'planos/'] };
+let V = '13';
+try { const g = localStorage.getItem('carcasa-variante'); if (g === '13' || g === '242') V = g; } catch (e) {}
+
+function galerias() {
+  for (const el of document.querySelectorAll('.gal')) {
+    const [lista, sub] = GAL[el.dataset.gal];
+    const pista = $('.pista', el);
+    pista.innerHTML = lista.map((x, i) => `<figure><button type="button" class="abrir" data-i="${i}" aria-label="Ver grande: ${x[1]}"><img loading="lazy" decoding="async" width="1600" height="1000" src="${RUTA[V]}${sub}${x[0]}.png" alt="${x[1]}"></button><figcaption>${x[1]}</figcaption></figure>`).join('');
+    contar(el);
+  }
+}
+function contar(el) {
+  const pista = $('.pista', el), f = pista.firstElementChild, n = pista.children.length;
+  const i = f ? Math.round(pista.scrollLeft / (f.offsetWidth + 14)) : 0;
+  $('.galnav span', el).textContent = `${Math.min(i + 1, n)} de ${n}`;
+}
+for (const el of document.querySelectorAll('.gal')) {
+  const pista = $('.pista', el);
+  const mover = d => { const f = pista.firstElementChild; if (f) pista.scrollBy({ left: d * (f.offsetWidth + 14), behavior: 'smooth' }); };
+  $('.prev', el).addEventListener('click', () => mover(-1));
+  $('.next', el).addEventListener('click', () => mover(1));
+  pista.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); } });
+  pista.addEventListener('scroll', () => contar(el), { passive: true });
+  pista.addEventListener('click', e => { const b = e.target.closest('.abrir'); if (b) abrirLb(el.dataset.gal, +b.dataset.i); });
+}
+
+const lb = $('#lb'), lbImg = $('#lbimg'), lbZona = $('#lbzona');
+let lbG = 'vistas', lbI = 0, lbVolver = null;
+function ponerLb() {
+  const [lista, sub] = GAL[lbG], x = lista[lbI];
+  lbImg.src = RUTA[V] + sub + x[0] + '.png'; lbImg.alt = x[1];
+  $('#lbcap').textContent = `${x[1]} · ${lbI + 1} de ${lista.length}`;
+  zoom(false);
+}
+function abrirLb(g, i) { lbVolver = document.activeElement; lbG = g; lbI = i; lb.hidden = false; document.body.classList.add('fijo'); ponerLb(); $('#lbcerrar').focus(); }
+function cerrarLb() { lb.hidden = true; document.body.classList.remove('fijo'); lbImg.removeAttribute('src'); if (lbVolver) lbVolver.focus(); }
+function pasoLb(d) { const n = GAL[lbG][0].length; lbI = (lbI + d + n) % n; ponerLb(); }
+function zoom(on) {
+  lbZona.classList.toggle('zoom', on); $('#lbzoom').setAttribute('aria-pressed', on);
+  $('#lbzoom').textContent = on ? 'Ajustar' : 'Ampliar';
+  if (on) requestAnimationFrame(() => { lbZona.scrollLeft = (lbZona.scrollWidth - lbZona.clientWidth) / 2; lbZona.scrollTop = (lbZona.scrollHeight - lbZona.clientHeight) / 2; });
+}
+$('#lbcerrar').addEventListener('click', cerrarLb);
+$('#lbant').addEventListener('click', () => pasoLb(-1));
+$('#lbsig').addEventListener('click', () => pasoLb(1));
+$('#lbzoom').addEventListener('click', () => zoom(!lbZona.classList.contains('zoom')));
+lbImg.addEventListener('click', () => zoom(!lbZona.classList.contains('zoom')));
+document.addEventListener('keydown', e => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') cerrarLb(); else if (e.key === 'ArrowLeft') pasoLb(-1); else if (e.key === 'ArrowRight') pasoLb(1);
+});
+
+$('#copiar').addEventListener('click', async () => {
+  const b = $('#copiar');
+  try { await navigator.clipboard.writeText($('#cmds').textContent); b.textContent = 'Copiado'; }
+  catch (e) { b.textContent = 'No se pudo copiar'; }
+  setTimeout(() => { b.textContent = 'Copiar comandos'; }, 1800);
+});
+
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => elegir(b.dataset.v));
+function elegir(v) {
+  V = v;
+  try { localStorage.setItem('carcasa-variante', v); } catch (e) {}
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', b.dataset.v === v);
+  galerias();
+  if (window.visor3D) window.visor3D.cargar(v);
+}
+for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', b.dataset.v === V);
+galerias();
+window.carcasa = { variante: () => V, ruta: () => RUTA[V] };
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const visor = $('#visor'), estado = $('#estado');
+const OFF = { abajo: 0, medio: 16, piezas_tapa: 34, tapa: 52, cap: 72, tornillos: 92 };
+const DIRS = { iso: [-0.35, -1, 0.75], arriba: [0, -0.001, 1], abajo: [0, -0.001, -1], frente: [0.001, 1, 0.12], atras: [0.001, -1, 0.12] };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const cache = {};
+let R, escena, cam, ctl, actual = null, expl = 0, transp = false, primera = true;
+const oculto = new Set();
+
+function sin3D(msg) {
+  estado.hidden = false; estado.textContent = msg + ' Abajo están las vistas renderizadas.';
+  if (!visor.querySelector('img')) {
+    const img = document.createElement('img');
+    img.alt = 'Ensamble transparente'; img.src = window.carcasa.ruta() + '07_ensamble_transparente.png';
+    visor.prepend(img);
+  }
+  for (const b of document.querySelectorAll('.ctrl button, .ctrl input')) b.disabled = true;
+}
+function pintar() { if (R) R.render(escena, cam); }
+function medir() {
+  const w = visor.clientWidth, h = visor.clientHeight;
+  if (!w || !h) return;
+  R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pintar();
+}
+function iniciar() {
+  if (!window.THREE || !THREE.OrbitControls) return sin3D('No se pudo cargar el visor 3D.');
+  try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (e) { return sin3D('Este navegador no muestra 3D (WebGL).'); }
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  visor.prepend(R.domElement);
+  escena = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(32, 1, 2, 4000);
+  cam.up.set(0, 0, 1);
+  const luz = new THREE.DirectionalLight(0xffffff, 0.8);
+  luz.position.set(-1, 1.6, 1); luz.target.position.set(0, 0, -1);
+  cam.add(luz); cam.add(luz.target); escena.add(cam);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8478, 0.62); hemi.position.set(0, 0, 1); escena.add(hemi);
+  ctl = new THREE.OrbitControls(cam, R.domElement);
+  ctl.target.set(60, 25, 14); ctl.minDistance = 30; ctl.maxDistance = 1200;
+  ctl.addEventListener('change', pintar);
+  const ro = new ResizeObserver(medir); ro.observe(visor);
+  medir();
+  cargar(window.carcasa.variante());
+}
+
+async function leer(r, avance) {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); avance(b.byteLength); return b; }
+  const rd = r.body.getReader(), trozos = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; trozos.push(value); n += value.length; avance(value.length); }
+  const out = new Uint8Array(n); let o = 0;
+  for (const t of trozos) { out.set(t, o); o += t.length; }
+  return out.buffer;
+}
+async function cargar(v) {
+  if (!R) return;
+  if (cache[v]) return mostrar(v);
+  if (cache[v] === null) return;
+  cache[v] = null;
+  estado.hidden = false; estado.textContent = 'Cargando el modelo 3D…';
+  try {
+    const kb = x => Math.round(x / 1024).toLocaleString('es');
+    let rec = 0;
+    const buf = await leer(await fetch(`modelos/${v}.json`), n => {
+      rec += n;
+      if (window.carcasa.variante() === v) estado.textContent = `Cargando el modelo 3D… ${kb(rec)} KB`;
+    });
+    const datos = JSON.parse(new TextDecoder().decode(buf));
+    const k = 1 / (datos.escala || 50), grupo = new THREE.Group(), partes = [];
+    const bytes = b64 => { const t = atob(b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; };
+    for (const m of datos.partes) {
+      const q = new Int16Array(bytes(m.pos)), pos = new Float32Array(q.length);
+      for (let i = 0; i < q.length; i++) pos[i] = q[i] * k;
+      const idx = m.ancho === 4 ? new Uint32Array(bytes(m.idx)) : new Uint16Array(bytes(m.idx));
+      let geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      geo = geo.toNonIndexed(); geo.computeVertexNormals();
+      const color = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#999999';
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: m.carcasa ? 0.72 : 0.5, metalness: 0.05, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      grupo.add(mesh); partes.push({ mesh, m: { boton: String(m.boton), color, capa: String(m.capa), carcasa: !!m.carcasa } });
+    }
+    cache[v] = { grupo, partes };
+    escena.add(grupo);
+    if (window.carcasa.variante() === v) mostrar(v);
+  } catch (e) { cache[v] = undefined; sin3D('No se pudo cargar el modelo 3D.'); }
+}
+function mostrar(v) {
+  for (const k in cache) if (cache[k]) cache[k].grupo.visible = k === v;
+  actual = cache[v]; estado.hidden = true;
+  chips(); aplicar();
+  if (primera) { primera = false; vista('iso'); }
+}
+function chips() {
+  const vistos = new Map();
+  for (const { m } of actual.partes) if (!vistos.has(m.boton)) vistos.set(m.boton, /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#999999');
+  if (vistos.has('Capuchones')) vistos.set('Capuchones', '#ff7a1a');
+  $('#chips').innerHTML = [...vistos].map(([n, c]) => `<button type="button" class="chip" data-b="${esc(n)}" aria-pressed="${!oculto.has(n)}"><i style="background:${c}"></i>${esc(n)}</button>`).join('');
+}
+function aplicar() {
+  if (!actual) return;
+  for (const { mesh, m } of actual.partes) {
+    mesh.position.z = expl * (OFF[m.capa] || 0);
+    mesh.visible = !oculto.has(m.boton);
+    if (m.carcasa) {
+      const mt = mesh.material;
+      mt.transparent = transp; mt.opacity = transp ? 0.22 : 1; mt.depthWrite = !transp; mt.needsUpdate = true;
+    }
+  }
+  pintar();
+}
+function vista(t) {
+  const d = new THREE.Vector3(...DIRS[t]).normalize();
+  const f = Math.tan(cam.fov * Math.PI / 360);
+  const plano = t === 'arriba' || t === 'abajo';
+  const alto = plano ? 56 : 34 + expl * 100;
+  const dist = 1.12 * Math.max(132 / 2 / f / cam.aspect, alto / 2 / f) + 20;
+  ctl.target.set(60, 25, 14 + expl * 46);
+  cam.position.copy(ctl.target).addScaledVector(d, dist);
+  ctl.update(); pintar();
+}
+
+$('#expl').addEventListener('input', e => {
+  const nuevo = e.target.value / 100, dz = (nuevo - expl) * 46;
+  expl = nuevo;
+  if (ctl) { ctl.target.z += dz; cam.position.z += dz; ctl.update(); }
+  aplicar();
+});
+$('#transp').addEventListener('click', e => { transp = !transp; e.currentTarget.setAttribute('aria-pressed', transp); aplicar(); });
+$('#vistas3d').addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if (b && ctl) vista(b.dataset.vista); });
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const n = b.dataset.b;
+  if (oculto.has(n)) oculto.delete(n); else oculto.add(n);
+  b.setAttribute('aria-pressed', !oculto.has(n)); aplicar();
+});
+window.visor3D = { cargar };
+iniciar();
+}
+</script>
+</body>
+</html>

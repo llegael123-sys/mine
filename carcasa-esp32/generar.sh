@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Genera los STL y las imágenes PNG con OpenSCAD por línea de comandos.
 #   ./generar.sh                      -> STL + PNG (pantalla de parametros.scad)
-#   ./generar.sh stl | png            -> sólo una de las dos cosas
+#   ./generar.sh stl | png | planos   -> sólo una parte
 #   PANTALLA=2.42 ./generar.sh        -> variante 2,42" en stl/variante_242 y png/variante_242
 # Requiere OpenSCAD (2021.01 o más nuevo). En Linux sin pantalla usa xvfb-run.
 set -e
@@ -38,10 +38,12 @@ img() {
 }
 
 # plano <nombre> <PLANO> <cx,cy,cz> <distancia>
+# Se renderiza con cuadro amplio y después se recorta al dibujo (herramientas/recortar_png.py).
 plano() {
-  $OSC -o "$PNG/planos/$1.png" --imgsize=1800,1000 --colorscheme=Tomorrow --projection=o \
+  ( $OSC -o "$PNG/planos/$1.png" --imgsize=2880,1600 --colorscheme=Tomorrow --projection=o \
        --camera=$3,0,0,0,$4 "${DEF[@]}" -D "PLANO=\"$2\"" \
-       planos.scad > "$PNG/planos/$1.log" 2>&1 && echo "  $PNG/planos/$1.png" &
+       planos.scad > "$PNG/planos/$1.log" 2>&1 &&
+    python3 herramientas/recortar_png.py "$PNG/planos/$1.png" && echo "  $PNG/planos/$1.png" ) &
 }
 
 if [ "$QUE" = "todo" ] || [ "$QUE" = "png" ]; then
@@ -66,17 +68,20 @@ if [ "$QUE" = "todo" ] || [ "$QUE" = "png" ]; then
   img 14_distribucion_arriba     distribucion 0,0,0      o 60,25,14  210
   img 15_capuchones              -            50,0,25    p 15,-4,3   110  capuchones.scad
   wait
+fi
+
+if [ "$QUE" = "todo" ] || [ "$QUE" = "png" ] || [ "$QUE" = "planos" ]; then
   echo "Renderizando planos 2D en $PNG/planos/ ..."
   mkdir -p "$PNG/planos"
-  plano P1_seccion_longitudinal  seccion_long      80,22,1   215
-  plano P2_seccion_pantalla      seccion_pantalla  58,20,1   215
-  plano P3_seccion_cruceta       seccion_cruceta   58,20,1   215
+  plano P1_seccion_longitudinal  seccion_long      85,22,1   344
+  plano P2_seccion_pantalla      seccion_pantalla  70,20,1   344
+  plano P3_seccion_cruceta       seccion_cruceta   70,20,1   344
   wait
-  plano P4_planta_tapa           planta_tapa       78,24,1   290
-  plano P5_pared_trasera         pared_trasera     92,16,1   290
-  plano P6_pared_frontal         pared_frontal     92,16,1   290
+  plano P4_planta_tapa           planta_tapa       78,24,1   464
+  plano P5_pared_trasera         pared_trasera     92,16,1   464
+  plano P6_pared_frontal         pared_frontal     92,16,1   464
   wait
-  plano P7_pared_izquierda       pared_izquierda   58,16,1   190
-  plano P8_pared_derecha         pared_derecha     58,16,1   190
+  plano P7_pared_izquierda       pared_izquierda   70,16,1   304
+  plano P8_pared_derecha         pared_derecha     70,16,1   304
   wait
 fi
