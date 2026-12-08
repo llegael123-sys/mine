@@ -30,15 +30,17 @@ corte_pos = 25;           // posición del plano de corte (Y para "corte_y", X p
 // capa: "abajo" | "medio" | "tapa" | "cable" ;  forma: "caja" | "cil_z" | "cil_y"
 function piezas() = concat([
     ["RC522",            [rc_x0, (ancho - rc_y)/2, z_piso], [rc_x0 + rc_x, (ancho + rc_y)/2, z_piso + rc_z], "RoyalBlue", "abajo", "caja"],
-    ["Bateria",          [bat_x0, (ancho - bat_y)/2, z_piso], [bat_x0 + bat_x, (ancho + bat_y)/2, z_piso + bat_z], "Silver", "abajo", "caja"],
+    ["Bateria",          [bat_x0, bat_y0, z_piso], [bat_x0 + bat_x, bat_y0 + bat_y, z_piso + bat_z], "Silver", "abajo", "caja"],
+    ["Powerbank",        [pb_x0, pb_y0 - pb_con_vuela, z_pb], [pb_x0 + pb_x, pb_y0 + pb_y, z_pb + pb_z], "MediumPurple", "abajo", "caja"],
+    ["MicroSD",          [sd_x0, sd_y0, z_sd], [sd_x1, sd_y0 + sd_y, z_sd + sd_pcb + sd_comp], "Teal", "abajo", "caja"],
     ["Interruptor",      [sw_x0, sw_cy - sw_y/2, z_sw0], [int_x1, sw_cy + sw_y/2, z_sw0 + sw_z], "DimGray", "abajo", "caja"],
-    ["Palanca interr.",  [int_x1, sw_cy - sw_palanca_y/2 - sw_carrera/2, z_sw - sw_palanca_z/2],
-                         [largo + 1.5, sw_cy - sw_palanca_y/2 - sw_carrera/2 + sw_palanca_y, z_sw + sw_palanca_z/2], "Black", "abajo", "caja"],
+    ["Palanca interr.",  [int_x1, sw_cy - sw_carrera/2 - sw_palanca_y/2, z_sw - sw_palanca_z/2],
+                         [sw_x0 + sw_palanca_largo + sw_x, sw_cy - sw_carrera/2 + sw_palanca_y/2, z_sw + sw_palanca_z/2], "Black", "abajo", "caja"],
     ["Placa perforada",  [pp_x0, pp_y0, z_pp_inf], [pp_x0 + pp_x, pp_y0 + pp_y, z_pp_sup], "Peru", "medio", "placa"],
     ["Soldaduras",       [pp_x0 + 1, pp_y0 + pestana_prof, z_pp_inf - pp_soldaduras],
                          [pp_x0 + pp_x - 1, pp_y0 + pp_y - pestana_prof, z_pp_inf], "Khaki", "medio", "placa"],
     ["ESP32",            [esp_x0 - usbc_vuela, esp_y0, z_pp_sup], [esp_x0 + esp_x, esp_y0 + esp_y, z_pp_sup + esp_alto], "ForestGreen", "medio", "caja"],
-    ["Cargador",         [carga_x0, carga_y0 - musb_vuela, z_pp_sup], [carga_x0 + carga_x, carga_y0 + carga_y, z_pp_sup + carga_alto], "MediumPurple", "medio", "caja"],
+    ["GPS",              [gps_x0, gps_y0, z_pp_sup], [gps_x0 + gps_x, gps_y0 + gps_y, z_pp_sup + gps_z], "OliveDrab", "medio", "caja"],
     ["Buzzer",           [buz_pos[0] - buz_d/2, buz_pos[1] - buz_d/2, z_pp_sup], [buz_pos[0] + buz_d/2, buz_pos[1] + buz_d/2, z_pp_sup + buz_h], "Black", "medio", "cil_z"],
     ["LED IR",           [irled_cx - irled_d/2, int_y1 - ir_gap - irled_largo, z_ir - irled_d/2],
                          [irled_cx + irled_d/2, int_y1 - ir_gap, z_ir + irled_d/2], "Plum", "medio", "cil_y"],
@@ -48,31 +50,29 @@ function piezas() = concat([
                          [oled_centro[0] + oled_mod[0]/2, oled_centro[1] + oled_mod[1]/2, z_oled_sup - oled_vidrio_h], "SteelBlue", "tapa", "caja"],
     ["OLED vidrio",      [oled_centro[0] + oled_vidrio_d[0] - oled_vidrio[0]/2, oled_centro[1] + oled_vidrio_d[1] - oled_vidrio[1]/2, z_oled_sup - oled_vidrio_h],
                          [oled_centro[0] + oled_vidrio_d[0] + oled_vidrio[0]/2, oled_centro[1] + oled_vidrio_d[1] + oled_vidrio[1]/2, z_oled_sup], "Black", "tapa", "caja"],
-    ["Placa botones",    [pb_min[0], pb_min[1], z_pb_inf], [pb_max[0], pb_max[1], z_pb_sup], "Tan", "tapa", "caja"],
-    ["LED RGB",          [led_pos[0] - led_ala_d/2, led_pos[1] - led_ala_d/2, z_led_inf], [led_pos[0] + led_ala_d/2, led_pos[1] + led_ala_d/2, alto + led_sobresale], "Ivory", "tapa", "led"],
+    ["Antena GPS",       [ant_x0, ant_y0, z_ant_inf], [ant_x0 + ant_x, ant_y0 + ant_y, z_tapa_int], "Goldenrod", "tapa", "caja"],
+    ["Cable antena",     [ant_centro[0] - 4, ant_centro[1] - 4, z_ant_inf - ant_cable_aire], [ant_centro[0] + 4, ant_centro[1] + 4, z_ant_inf], "Gold", "tapa", "caja"],
+    ["Placa botones",    [pb_min[0], pb_min[1], z_pb_inf], [pb_max[0], pb_max[1], z_pb_sup], "Tan", "tapa", "placa_botones"],
+    ["LED 3mm",          [led_pos[0] - led_ala_d/2, led_pos[1] - led_ala_d/2, z_led_inf], [led_pos[0] + led_ala_d/2, led_pos[1] + led_ala_d/2, alto + led_sobresale], "Red", "tapa", "led"],
     ["Ficha USB-C",      [-12, esp_cy - usbc_ficha_ancho/2, z_usbc - usbc_ficha_alto/2],
                          [int_x0 + esp_gap - 0.45, esp_cy + usbc_ficha_ancho/2, z_usbc + usbc_ficha_alto/2], "Gray", "cable", "ficha_x"],
-    ["Ficha micro-USB",  [carga_cx - musb_ficha_ancho/2, -12, z_musb - musb_ficha_alto/2],
-                         [carga_cx + musb_ficha_ancho/2, int_y0 + carga_gap - 1.0, z_musb + musb_ficha_alto/2], "Gray", "cable", "ficha_y"]
+    ["Ficha carga",      [pb_cx - pb_ficha_ancho/2, -12, z_pb_con - pb_ficha_alto/2],
+                         [pb_cx + pb_ficha_ancho/2, int_y0 + pb_gap - 1.0, z_pb_con + pb_ficha_alto/2], "Gray", "cable", "ficha_y"],
+    ["Tarjeta microSD",  [sd_x1 - 12, sd_cy - 5.5, z_sd_tarjeta - 0.4], [sd_x1 + 1.0, sd_cy + 5.5, z_sd_tarjeta + 0.4], "DarkSlateBlue", "abajo", "caja"]
   ],
+  vibrador ? [["Vibrador", [vib_pos[0] - vib_d/2, vib_pos[1] - vib_d/2, z_piso], [vib_pos[0] + vib_d/2, vib_pos[1] + vib_d/2, z_piso + vib_h], "LightGray", "abajo", "cil_z"]] : [],
   gpio_on ? [["GPIO hembra", [gpio_cx - gpio_largo/2, int_y0 + gpio_gap, z_pp_sup],
                              [gpio_cx + gpio_largo/2, int_y0 + gpio_gap + gpio_prof, z_pp_sup + gpio_cuerpo], "Black", "medio", "caja"]] : [],
   [for (i = [0:5]) let(p = puls_xy[i])
       [str("Pulsador ", puls_nombres[i]), [p[0] - puls_lado/2, p[1] - puls_lado/2, z_pb_sup], [p[0] + puls_lado/2, p[1] + puls_lado/2, z_pb_sup + puls_alto], "DarkGray", "tapa", "caja"]],
   [for (i = [0:5]) let(p = puls_xy[i])
       [str("Patas ", puls_nombres[i]), [p[0] - puls_huella/2, p[1] - puls_lado/2, z_pb_inf - puls_patas], [p[0] + puls_huella/2, p[1] + puls_lado/2, z_pb_inf], "Gold", "tapa", "caja"]],
-  // capuchones (cajas envolventes)
-  [for (a = dir_angulos) let(
-        e = cap_pestana, ry = dir_r_ext * sin(dir_ang/2) + e,
-        bx = [dir_r_int * cos(dir_ang/2) - e, dir_r_ext + e],
-        r = [[cos(a), -sin(a)], [sin(a), cos(a)]],
-        c1 = r * [bx[0], -ry], c2 = r * [bx[1], ry])
-      [str("Capuchon dir ", a), [dpad[0] + min(c1[0], c2[0]), dpad[1] + min(c1[1], c2[1]), z_tapa_int - cap_pestana_h],
-                                 [dpad[0] + max(c1[0], c2[0]), dpad[1] + max(c1[1], c2[1]), alto + cap_sobresale_dir], "Orange", "cap", "ninguna"]],
-  [["Capuchon OK", [dpad[0] - ok_d/2 - cap_pestana, dpad[1] - ok_d/2 - cap_pestana, z_tapa_int - cap_pestana_h],
-                   [dpad[0] + ok_d/2 + cap_pestana, dpad[1] + ok_d/2 + cap_pestana, alto + cap_sobresale_ok], "White", "cap", "ninguna"],
-   ["Capuchon Volver", [volver[0] - volver_d/2 - cap_pestana, volver[1] - volver_d/2 - cap_pestana, z_tapa_int - cap_pestana_h],
-                   [volver[0] + volver_d/2 + cap_pestana, volver[1] + volver_d/2 + cap_pestana, alto + cap_sobresale_vol], "Gray", "cap", "ninguna"]]
+  // capuchones (cajas envolventes; la geometría real se verifica con CGAL)
+  [for (i = [0:5]) let(p = puls_xy[i], r = cap_d/2)
+      [str("Capuchon ", puls_nombres[i]), [p[0] - r, p[1] - r, z_tapa_int - cap_pestana_h], [p[0] + r, p[1] + r, alto + cap_sobresale], cap_colores[i], "cap", "ninguna"]],
+  // pilas de separadores (cuerpo hexagonal como cilindro envolvente)
+  [for (k = [0:3]) let(p = col_xy[k])
+      [str("Separadores ", k + 1), [p[0] - sep_diag/2, p[1] - sep_diag/2, z_pie], [p[0] + sep_diag/2, p[1] + sep_diag/2, z_union], "WhiteSmoke", "pila", "ninguna"]]
 );
 
 // ---------- Dibujo de una pieza ----------
@@ -90,18 +90,17 @@ module dibujar(p) {
     else if (p[5] == "ficha_y") hueco_y((a[0] + b[0])/2, (a[2] + b[2])/2, [s[0], s[2]], radio_ficha, a[1], b[1]);
     else if (p[5] == "placa") difference() {
         translate(a) cube(s);
-        for (q = sep_pos) translate([q[0], q[1], a[2] - 1]) cylinder(d = sep_d + 1, h = s[2] + 2);
-        // muescas en las esquinas que tocan las columnas
-        for (c = col_xy) translate([c[0], c[1], a[2] - 1]) {
-            m = col_d/2 + holgura;
-            translate([c[0] < largo/2 ? -10 : -m, c[1] < ancho/2 ? -10 : -m, 0])
-                cube([m + 10, m + 10, s[2] + 2]);
-        }
+        for (q = pp_postes) translate([q[0], q[1], a[2] - 1]) cylinder(d = pp_poste_d + 1, h = s[2] + 2);
+    }
+    else if (p[5] == "placa_botones") difference() {
+        translate(a) cube(s);
+        // muescas para las pilas de separadores
+        for (c = col_xy) translate([c[0], c[1], a[2] - 1]) cylinder(d = sep_diag + 2*holgura + 1, h = s[2] + 2);
     }
 }
 
 // desplazamientos del explotado (mm hacia arriba): abajo, medio, piezas de la tapa, tapa, capuchones, tornillos
-expl = [0, 16, 34, 52, 72, 92];
+expl = [0, 18, 40, 62, 82, 102];
 function dz_capa(c, k) = k * (c == "abajo" ? expl[0] : c == "medio" ? expl[1] : c == "tapa" ? expl[2] : c == "cap" ? expl[4] : 0);
 
 function contiene(lista, x) = len([for (e = lista) if (e == x) 1]) > 0;
@@ -115,7 +114,22 @@ module cortado(c, cortar = true) {
     else color(c) children();
 }
 
-// LED RGB, OLED y tornillos con un poco más de detalle visual
+// ---------- Cierre: tuercas, pilas de separadores y tornillos M3 x 6 ----------
+module separadores(dz = 0) {
+    for (c = col_xy) translate([c[0], c[1], dz]) {
+        z = [for (i = [0:len(pila)]) z_pie + suma([for (k = [0:1:i-1]) pila[k]])];
+        for (i = [0:len(pila)-1]) color(i % 2 == 0 ? "WhiteSmoke" : "Gainsboro") {
+            translate([0, 0, z[i]]) rotate(30) cylinder(d = sep_diag, h = pila[i], $fn = 6);
+        }
+        color("WhiteSmoke") translate([0, 0, z_pie - sep_macho]) cylinder(d = 3.0, h = sep_macho);   // macho del primero
+    }
+}
+module tuercas(dz = 0) {
+    for (c = col_xy) translate([c[0], c[1], z_tuerca + dz]) color("Silver") difference() {
+        cylinder(d = tuerca_hex * 2/sqrt(3), h = tuerca_alto, $fn = 6);
+        translate([0, 0, -1]) cylinder(d = 3.0, h = tuerca_alto + 2);
+    }
+}
 module tornillos(dz = 0) {
     for (c = col_xy) translate([c[0], c[1], dz]) color("LightSlateGray") {
         translate([0, 0, alto - cabeza_alto]) difference() {
@@ -125,10 +139,13 @@ module tornillos(dz = 0) {
         translate([0, 0, alto - cabeza_alto - tornillo_largo]) cylinder(d = 3, h = tornillo_largo);
     }
 }
-module insertos(dz = 0) {
-    if (tornillo_tipo == "inserto")
-        for (c = col_xy) translate([c[0], c[1], z_union - 5.7 + dz]) color("Goldenrod") cylinder(d = 4.6, h = 5.7);
-}
+module cierre(dz_t = 0, dz_s = 0) { tuercas(); separadores(dz_s); tornillos(dz_t); }
+
+// combinaciones de separadores (de 1 a 3) que suman lo mismo que la pila elegida
+function combinaciones(v, total) = let(n = len(v)) concat(
+    [for (a = [0:n-1]) if (v[a] == total) [v[a]]],
+    [for (a = [0:n-1], b = [a:n-1]) if (v[a] + v[b] == total) [v[a], v[b]]],
+    [for (a = [0:n-1], b = [a:n-1], c = [b:n-1]) if (v[a] + v[b] + v[c] == total) [v[a], v[b], v[c]]]);
 
 // ---------- Informe de choques entre piezas internas (cajas envolventes) ----------
 function sep(a, b) = [for (i = [0:2]) max(a[1][i] - b[2][i], b[1][i] - a[2][i])];
@@ -141,6 +158,8 @@ module informe() {
         m = max(s);
         eje = s[0] == m ? "X" : s[1] == m ? "Y" : "Z";
         if (P[i][4] == "cap" && P[j][4] == "cap") {}   // se verifican con geometría real
+        else if (P[i][0] == "MicroSD" && P[j][0] == "Tarjeta microSD") {}   // la tarjeta va metida en su zócalo
+        else if ((P[i][5] == "placa_botones" && P[j][4] == "pila") || (P[j][5] == "placa_botones" && P[i][4] == "pila")) {}  // la placa tiene muescas (CGAL)
         else if (m < -0.01)
             echo(str("CHOQUE   : ", P[i][0], "  <->  ", P[j][0], "   (se pisan ", -m, " mm)"));
         else if (m >= 0.01 && m < umbral_ajustado)
@@ -156,14 +175,20 @@ module informe() {
     echo(str("Placa de botones (abajo/arriba)  ", z_pb_inf, " / ", z_pb_sup));
     echo(str("Aire ESP32 -> OLED ............. ", z_oled_inf - (z_pp_sup + esp_alto)));
     echo(str("Aire RC522 -> soldaduras ....... ", z_pp_inf - pp_soldaduras - (z_piso + rc_z)));
-    echo(str("Aire bateria -> soldaduras ..... ", z_pp_inf - pp_soldaduras - (z_piso + bat_z)));
-    echo(str("Aire buzzer -> tapa ............ ", z_tapa_int - (z_pp_sup + buz_h)));
-    if (!es13) echo(str("Aire buzzer -> OLED 2,42 ....... ", z_oled_inf - (z_pp_sup + buz_h), "  (justo: usar buzzer de 8,5 mm si se puede)"));
-    echo(str("Tornillo: M3 x ", tornillo_largo, " -> entra ", tornillo_largo - (alto - cabeza_alto - z_union), " mm en la columna"));
+    echo(str("Aire buzzer -> OLED ............ ", z_oled_inf - (z_pp_sup + buz_h)));
+    echo(str("Aire GPS -> cable de la antena . ", z_ant_inf - ant_cable_aire - (z_pp_sup + gps_z)));
+    echo(str("Aire bateria/powerbank -> placa  ", z_pp_inf - pp_soldaduras - (z_piso + bat_z), " / ", z_pp_inf - pp_soldaduras - (z_pb + pb_z)));
+    echo(str("Aire patas botones -> perforada  ", z_pb_inf - puls_patas - z_pp_sup));
+    echo("------------------ Cierre ------------------");
+    echo(str("Pila en cada esquina ........... ", pila, " = ", pila_alto, " mm  (del pie en Z ", z_pie, " a la union en Z ", z_union, ")"));
+    echo(str("Otras pilas que dan lo mismo ... ", combinaciones(sep_disponibles, pila_alto)));
+    echo(str("Rosca macho en el pie .......... ", z_pie - sep_macho >= 0.3 ? "OK, no asoma por abajo" : "*** ASOMA por abajo: subí el pie (pila mas corta) ***",
+             "  (punta en Z ", z_pie - sep_macho, ", tuerca de Z ", z_tuerca, " a ", z_tuerca + tuerca_alto, ")"));
+    echo(str("Tornillo M3 x ", tornillo_largo, " ............... entra ", tornillo_largo - (alto - cabeza_alto - z_union), " mm en el separador de arriba"));
     echo(str("Placa de botones: ", pb_tam[0], " x ", pb_tam[1], " mm, esquina min ", pb_min));
-    echo(str("Muesca placa perforada (X x Y) . ", col_pos + col_d/2 + holgura - pp_x0, " x ", col_pos + col_d/2 + holgura - pp_y0));
+    for (i = [0:5]) echo(str("Pestaña capuchon ", puls_nombres[i], " ... sobresale ", luz_brida(i), " mm del agujero en el peor lado"));
     // cada pisador tiene que caer entero sobre la placa perforada (si no, no aprieta nada)
-    for (q = pisadores_pos) {
+    for (q = pisadores) {
         r = pisador_d/2;
         sobre = q[0] - r >= pp_x0 && q[0] + r <= pp_x0 + pp_x && q[1] - r >= pp_y0 && q[1] + r <= pp_y0 + pp_y;
         echo(str("Pisador ", q, " ............ ", sobre ? "OK, apoya sobre la placa" : "*** NO cae sobre la placa perforada ***"));
@@ -171,12 +196,7 @@ module informe() {
     echo("========================================================================");
 }
 
-module cap_n(i) {
-    z0 = z_tapa_int - cap_pestana_h;
-    if (i < 4) translate([dpad[0], dpad[1], z0]) rotate(dir_angulos[i]) cap_dir();
-    else if (i == 4) translate([dpad[0], dpad[1], z0]) cap_ok();
-    else translate([volver[0], volver[1], z0]) cap_volver();
-}
+module cap_n(i) { translate([puls_xy[i][0], puls_xy[i][1], z_tapa_int - cap_pestana_h]) capuchon(i); }
 
 // ---------- Corte (para revisar por dentro) ----------
 // Se quita la mitad del lado de la cámara: corte_y quita Y < corte_pos (se mira desde atrás),
@@ -196,7 +216,7 @@ else if (CHEQUEO == "base_capuchones") intersection() { base(); capuchones_en_po
 else if (CHEQUEO == "capuchones") {    // capuchones entre sí
     for (i = [0:5], j = [0:5]) if (i < j) intersection() { cap_n(i); cap_n(j); }
 }
-else if (CHEQUEO == "tornillos")       intersection() { union() { base(); tapa(); } tornillos(); }
+else if (CHEQUEO == "tornillos")       intersection() { union() { base(); tapa(); internos(); } cierre(); }
 else {
     informe();
     if (VISTA == "cerrado") {
@@ -210,11 +230,11 @@ else {
         %g_tapa();
         internos(0, false);
         capuchones_en_posicion();
-        tornillos();
-        insertos();
+        cierre();
     } else if (VISTA == "explotado") {
         color(col_base) g_base();
-        insertos();
+        tuercas(-8);
+        separadores(expl[1] / 2);
         internos(1, false);
         translate([0, 0, expl[3]]) color(col_tapa) g_tapa();
         capuchones_en_posicion(expl[4]);
@@ -224,13 +244,14 @@ else {
         cortado(col_tapa) g_tapa();
         internos(0, true, 1, true);
         cortado("orange") capuchones_en_posicion();
-        cortado("LightSlateGray") tornillos();
+        cortado("LightSlateGray") cierre();
     } else if (VISTA == "internos") {
         internos(0, true);
         capuchones_en_posicion();
     } else if (VISTA == "sin_tapa") {
         color(col_base) g_base();
-        insertos();
+        tuercas();
+        separadores();
         internos(0, false, capas = ["abajo", "medio"]);
     } else if (VISTA == "distribucion") {
         color(col_base) g_base();

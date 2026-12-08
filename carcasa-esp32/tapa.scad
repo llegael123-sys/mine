@@ -22,6 +22,7 @@ module tapa() {
                     for (p = col_xy) translate([p[0], p[1], z_union]) cylinder(d = col_d, h = z_tapa_int - z_union + ep);
                     postes_placa_botones();
                     guias_oled();
+                    guias_antena();
                     if (led_tubo) tubo_led();
                     if (pisadores_on) pisadores();
                     if (oled_pernos) pernos_oled();
@@ -42,16 +43,15 @@ module tapa() {
         ventana_oled();
         translate([oled_centro[0] + oled_vidrio_d[0], oled_centro[1] + oled_vidrio_d[1], z_tapa_int - ep])
             linear_extrude(oled_bolsillo + ep) rrect(oled_vidrio + 2*oled_bolsillo_juego + [2*h, 2*h], 0.6);
-        // ---- Cruceta y Volver
-        translate([dpad[0], dpad[1], z_tapa_int - 1]) linear_extrude(tapa_esp + 2) {
-            for (a = dir_angulos) rotate(a) forma_dir(h);
-            circle(d = ok_d + 2*h);
+        // ---- Cruz y Volver: agujeros redondos + muesca del nervio anti-giro (no llega arriba)
+        for (i = [0:5]) translate([puls_xy[i][0], puls_xy[i][1], 0]) {
+            translate([0, 0, z_tapa_int - 1]) cylinder(d = cap_agujero, h = tapa_esp + 2, $fn = 96);
+            if (cap_chaveta[0] > 0 && !is_undef(cap_chaveta_ang[i])) rotate(cap_chaveta_ang[i])
+                translate([0, -(cap_chaveta[0] + 2*h)/2, z_tapa_int - 1])
+                    cube([cap_d/2 + cap_chaveta[1] + h, cap_chaveta[0] + 2*h, 1 + cap_chav_h + h]);
         }
-        translate([volver[0], volver[1], z_tapa_int - 1]) cylinder(d = volver_d + 2*h, h = tapa_esp + 2);
-        // ---- LED RGB
-        translate([led_pos[0], led_pos[1], z_led_inf]) cylinder(d = led_d + h, h = alto);
-        // ---- Sonido del buzzer
-        if (buz_en_tapa) agujeros_buzzer();
+        // ---- LED de 3 mm
+        translate([led_pos[0], led_pos[1], z_tapa_int - 1]) cylinder(d = led_agujero, h = alto);
         // ---- Grabados decorativos en la cara de arriba
         if (grabados_on) grabados_tapa();
         // ---- Pilotos de los postes de la placa de botones (M2)
@@ -79,15 +79,39 @@ module postes_placa_botones() {
         cylinder(d = pb_poste_d, h = z_tapa_int - z_pb_sup + ep);
 }
 
+// ---------- Escuadras que ubican la antena del GPS (se recortan alrededor de los capuchones) ----------
+module guias_antena() {
+    h = holgura; t = ant_guia[0]; l = 5;
+    difference() {
+        for (sx = [0, 1], sy = [0, 1]) {
+            c = [ant_x0 - h + sx*(ant_x + 2*h), ant_y0 - h + sy*(ant_y + 2*h)];
+            dx = sx == 0 ? -1 : 1; dy = sy == 0 ? -1 : 1;
+            caja([c[0] - dx*l, c[1], z_tapa_int - ant_guia[1]], [c[0] + dx*t, c[1] + dy*t, z_tapa_int + ep]);
+            caja([c[0], c[1] - dy*l, z_tapa_int - ant_guia[1]], [c[0] + dx*t, c[1] + dy*t, z_tapa_int + ep]);
+        }
+        for (p = puls_xy) translate([p[0], p[1], 0]) cylinder(d = cap_d + 2*cap_pestana + 2*cap_luz, h = alto);
+        hueco_oled();   // donde se tocan con las escuadras del OLED queda una sola pared compartida
+    }
+}
+// lugar del módulo OLED y de la antena (con juego): las escuadras de uno no se meten en el otro
+module hueco_oled() {
+    translate([oled_centro[0] - oled_mod[0]/2 - holgura, oled_centro[1] - oled_mod[1]/2 - holgura, 0])
+        cube([oled_mod[0] + 2*holgura, oled_mod[1] + 2*holgura, alto]);
+}
+module hueco_antena() {
+    translate([ant_x0 - holgura, ant_y0 - holgura, 0]) cube([ant_x + 2*holgura, ant_y + 2*holgura, alto]);
+}
+
 // ---------- Escuadras que ubican el módulo OLED ----------
 module guias_oled() {
     h = holgura; t = 1.2; l = 5;
     m = oled_mod + [2*h, 2*h];
-    // las escuadras dejan 0,5 mm de luz con las bocas de los tornillos y con el LED RGB
+    // las escuadras dejan 0,5 mm de luz con las bocas de los tornillos y con el LED, y no se meten en la antena
     difference() {
         guias_oled_crudas(m, t, l);
         for (p = col_xy) translate([p[0], p[1], 0]) cylinder(d = col_d + 1, h = alto);
         translate([led_pos[0], led_pos[1], 0]) cylinder(d = led_ala_d + 1, h = alto);
+        hueco_antena();
     }
 }
 module guias_oled_crudas(m, t, l) {
@@ -111,15 +135,17 @@ module pernos_oled() {
             cylinder(d = oled_agujero_d - 0.3, h = z_tapa_int - z_oled_inf + 1 + ep);
 }
 
-// ---------- Tubo porta-LED (la pestañita del LED hace tope abajo) ----------
+// ---------- Tubito porta-LED (la pestañita del LED hace tope abajo) ----------
 module tubo_led() {
-    translate([led_pos[0], led_pos[1], z_led_inf + led_ala_h])
-        cylinder(d = led_d + holgura + 1.8, h = z_tapa_int - (z_led_inf + led_ala_h) + ep);
+    translate([led_pos[0], led_pos[1], z_led_inf + led_ala_h]) difference() {
+        cylinder(d = led_ala_d + 1.6, h = led_tubo_alto + ep);
+        translate([0, 0, -1]) cylinder(d = led_agujero, h = led_tubo_alto + 2);
+    }
 }
 
 // ---------- Pisadores que aprietan la placa perforada ----------
 module pisadores() {
-    for (p = pisadores_pos) translate([p[0], p[1], z_pp_sup + 0.1]) {
+    for (p = pisadores) translate([p[0], p[1], z_pp_sup + 0.1]) {
         cylinder(d = pisador_d, h = z_tapa_int - z_pp_sup);
         translate([0, 0, z_tapa_int - z_pp_sup - 0.1 - 2]) cylinder(d1 = pisador_d, d2 = pisador_d + 2, h = 2 + ep);
     }
@@ -135,24 +161,12 @@ module ventana_oled() {
     }
 }
 
-// ---------- Agujeros de sonido ----------
-module agujeros_buzzer() {
-    r = buz_d/2 - 0.8; p = buz_agujero_paso;
-    translate([buz_pos[0], buz_pos[1], z_tapa_int - 1])
-        for (i = [-4:4], j = [-4:4]) {
-            x = (i + (j % 2 == 0 ? 0 : 0.5)) * p;
-            y = j * p * 0.866;
-            if (sqrt(x*x + y*y) <= r - buz_agujero_d/2) translate([x, y, 0])
-                cylinder(d = buz_agujero_d, h = tapa_esp + 2, $fn = 16);
-        }
-}
-
-// ---------- Grabados: aro alrededor de la cruceta y marco de pantalla ----------
+// ---------- Grabados: aro alrededor de la cruz y marco de pantalla ----------
 module grabados_tapa() {
     g = grabado_ancho;
     translate([0, 0, alto - grabado_prof]) linear_extrude(grabado_prof + 1) {
         // aro de la cruceta, cortado donde está "Volver"
-        rg = dir_r_ext + holgura + 1.6;
+        rg = dpad_paso + cap_agujero/2 + 1.6;
         av = atan2(volver_rel[1], volver_rel[0]);
         translate(dpad) difference() {
             difference() { circle(rg + g/2, $fn = 96); circle(rg - g/2, $fn = 96); }
