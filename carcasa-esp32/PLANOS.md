@@ -1,7 +1,7 @@
 # Carcasa para gadget ESP32 — planos y guía de armado
 
 Carcasa imprimible en 3D, 100 % paramétrica (OpenSCAD), para un gadget de bolsillo con ESP32,
-lector RFID RC522, pantalla OLED, cruceta de 5 botones + "Volver", infrarrojo, buzzer, LED RGB
+lector RFID RC522, pantalla OLED de 2,42" (o de 1,3"), cruceta de 5 botones + "Volver", infrarrojo, buzzer, LED RGB
 y batería LiPo. Diseño propio, sin logos ni marcas.
 
 ![Ensamble cerrado](png/05_ensamble_cerrado.png)
@@ -24,20 +24,20 @@ y batería LiPo. Diseño propio, sin logos ni marcas.
 | `herramientas/componentes_stl.py` | Analiza el resultado de las intersecciones (separa contactos de volumen 0 de choques reales). |
 | `herramientas/recortar_png.py` | Recorta los planos al dibujo y avisa si algo quedó cortado por la cámara. |
 | `web/` | Página para ver todo desde el celular (modelo 3D que se gira y se explota, vistas, planos y esta guía). `python3 web/construir.py` arma `web/sitio/` después de correr `generar.sh` para las dos pantallas. |
-| `stl/` | `base.stl`, `tapa.stl`, `capuchones.stl` (pantalla 1,3"). `stl/variante_242/`: los mismos para la 2,42". |
-| `png/` | Vistas 3D y planos (`png/planos/`). `png/variante_242/`: lo mismo para la 2,42". |
+| `stl/` | `base.stl`, `tapa.stl`, `capuchones.stl` con la pantalla **2,42"** (la de por defecto). `stl/variante_13/`: los mismos para la 1,3". |
+| `png/` | Vistas 3D y planos (`png/planos/`) con la 2,42". `png/variante_13/`: lo mismo para la 1,3". |
 
 Regenerar todo:
 
 ```bash
-./generar.sh                  # STL + PNG con la pantalla elegida en parametros.scad
-PANTALLA=2.42 ./generar.sh    # variante 2,42" (en stl/variante_242 y png/variante_242)
+./generar.sh                  # STL + PNG con la pantalla de parametros.scad (2,42" -> stl/ y png/)
+PANTALLA=1.3 ./generar.sh     # variante 1,3" (en stl/variante_13 y png/variante_13)
 ./generar.sh planos           # sólo los planos 2D
-./verificar.sh                # chequeo de choques  (PANTALLA=2.42 ./verificar.sh para la otra)
+./verificar.sh                # chequeo de choques  (PANTALLA=1.3 ./verificar.sh para la otra)
 ```
 
 Para un solo STL desde OpenSCAD: abrí `base.scad`, `tapa.scad` o `capuchones.scad`, F6 y *Export STL*.
-Para elegir la pantalla cambiá `pantalla = "1.3";` por `"2.42"` en `parametros.scad` (la tapa se reacomoda sola).
+La pantalla se elige en `parametros.scad`: `pantalla = "2.42";` (por defecto) o `"1.3"`. La tapa se reacomoda sola.
 
 ---
 
@@ -98,8 +98,8 @@ USB-C   └───────────────────────
 | ESP32 (tope) | 20,2 |
 | Placa de botones (cuelga de la tapa) | 17,6 – 19,2 |
 | Unión base/tapa | 23,0 |
-| OLED 1,3" (PCB a vidrio) | 22,4 – 26,4 (el vidrio entra 0,8 mm en la tapa) |
-| OLED 2,42" | 22,0 – 26,8 (el vidrio entra 1,2 mm en la tapa) |
+| OLED 2,42" (PCB a vidrio) | 22,0 – 26,8 (el vidrio entra 1,2 mm en la tapa) |
+| OLED 1,3" | 22,4 – 26,4 (el vidrio entra 0,8 mm en la tapa) |
 | Cara interior de la tapa | 25,6 |
 | Cara exterior de la tapa | 28,0 |
 
@@ -125,7 +125,7 @@ mirando la placa desde el lado de los componentes:
 | **Muescas** en las 2 esquinas izquierdas | 0 – 6,5 | 0 – 4,8 y 37,2 – 42 | Dejan pasar las columnas de los tornillos. Cortalas antes de soldar. |
 | ESP32 DevKit 38 pines (PCB 55 × 28) | 0,7 – 55,7 | 6 – 34 | USB-C hacia el borde **izquierdo**: el conector queda 0,2 mm afuera del borde de la placa (0,5 mm de la pared). PCB del ESP32 a 2,5 mm sobre la perforada (el plástico de los pines macho). |
 | Cargador (17 × 25) | 56,7 – 73,7 | −0,9 – 24,1 | Micro-USB hacia el borde **trasero**: el PCB sobresale 0,9 mm de la placa. |
-| Buzzer Ø12 (1,3") | centro 65,2 | centro 32 | Con 2,42": centro (62,7 ; 34). |
+| Buzzer Ø12 (2,42") | centro 62,7 | centro 34 | Con 1,3": centro (65,2 ; 32). |
 | LED IR Ø5 (acostado) | centro 47,7 | punta en 43,7 | Doblá las patas a 90°: el cuerpo queda 0,3 mm sobre la placa y la punta 1,7 mm afuera del borde frontal. |
 | Receptor IR | centro 35,7 | frente en 43,7 | Igual que el LED: acostado, mirando a la pared frontal. |
 | Tira hembra acodada 8 pines (GPIO) | 77,5 – 97,9 | −1,5 – 7 | Cuerpo plástico hacia la pared trasera; la boca queda al ras de la ranura. |
@@ -136,10 +136,11 @@ mirando la placa desde el lado de los componentes:
 
 | Pieza | Ubicación | Sujeción |
 |---|---|---|
-| OLED 1,3" (35 × 33) | centro del PCB X 30 · Y 25 | Escuadras en las 4 esquinas + bolsillo de 0,8 mm para el vidrio. Gotas de silicona o termofusible en las esquinas. Opción `oled_pernos = true` para pernos que se "remachan" con el soldador. |
-| Placa de botones (~34,7 × 32,7, perforada) | X 76,6 – 111,3 · Y 7,8 – 40,4 | 3 postes Ø5 con piloto para tornillo M2 autorroscante. |
-| 6 pulsadores 6 × 6 (alto 5) | OK en X 92 · Y 25; direcciones a ±10,16 mm; Volver a (+14 ; −12) del OK | Soldados en la placa de botones, mirando a la tapa. |
-| LED RGB 5 mm | X 54 · Y 42 | Tubo porta-LED en la tapa: la pestañita del LED hace tope abajo. Gota de pegamento. |
+| OLED 2,42" (61,5 × 39,5) | centro del PCB X 40,5 · Y 25 (PCB en X 9,75 – 71,25 · Y 5,25 – 44,75) | Escuadras en las esquinas + bolsillo de 1,2 mm para el vidrio. Gotas de silicona o termofusible en las esquinas. Opción `oled_pernos = true` para pernos que se "remachan" con el soldador. |
+| OLED 1,3" (35 × 33), si usás esa | centro del PCB X 30 · Y 25 | Igual, con bolsillo de 0,8 mm. |
+| Placa de botones (~34,7 × 32,7, perforada) | X 77,6 – 112,3 · Y 7,8 – 40,4 (con 1,3": X 76,6 – 111,3) | 3 postes Ø5 con piloto para tornillo M2 autorroscante. |
+| 6 pulsadores 6 × 6 (alto 5) | OK en X 93 · Y 25 (92 con 1,3"); direcciones a ±10,16 mm; Volver a (+14 ; −12) del OK | Soldados en la placa de botones, mirando a la tapa. |
+| LED RGB 5 mm | X 74,3 · Y 42 (con 1,3": X 54 · Y 42) | Con 2,42" entra en su agujero desde adentro y se fija con una gota (no hay lugar para tubo). Con 1,3" tiene tubo porta-LED: la pestañita hace tope abajo. |
 
 ---
 
@@ -156,10 +157,25 @@ mirando la placa desde el lado de los componentes:
 | Lanyard (2 agujeros unidos por un túnel en U) | **Derecha** | Y 30,5 y 37,5 · Z 5 | Ø3,2 | Dentro de un bloque macizo de 6,5 × 13. |
 | LED infrarrojo | **Frontal** (Y = 50) | X 50 · Z 15 | Ø5,6 | |
 | Receptor infrarrojo | **Frontal** | X 38 · Z 15 | 6,6 × 5,6 | |
-| Sonido del buzzer (sólo 2,42") | **Frontal** | X 59,8 – 70,2 (5 ranuras cada 2,6) · Z 17,4 | 1,2 × 6 c/u | Con la 2,42" el buzzer queda bajo la pantalla. |
+| Sonido del buzzer (con 2,42") | **Frontal** | X 59,8 – 70,2 (5 ranuras cada 2,6) · Z 17,4 | 1,2 × 6 c/u | Con la 2,42" el buzzer queda bajo la pantalla. Con la 1,3" no van: el sonido sale por la tapa. |
 | Grabado decorativo | Piso (cara de abajo) | zona del RC522 | 0,4 de profundidad | Marca dónde apoyar la tarjeta RFID. |
 
 El **reborde** de la tapa tiene muescas en esos mismos lugares y en las 4 columnas.
+
+### Tapa (pantalla 2,42", por defecto)
+
+| Recorte | Centro (X ; Y) | Tamaño |
+|---|---|---|
+| Ventana de la pantalla | 40,5 ; 24 | 56,6 × 29,1 por dentro, chaflán de 1 mm hacia afuera (área activa 55 × 27,5 + margen) |
+| Bolsillo del vidrio (cara interior) | 40,5 ; 25 | 61,1 × 40,0 × 1,2 de profundidad (en Y cubre todo el PCB: el vidrio asienta aunque no esté centrado) |
+| Botón OK | 93 ; 25 | Ø9,1 |
+| 4 direcciones (arcos) | alrededor del OK | radio 6,5 – 14,8, 56° cada uno (+ redondeo) |
+| Volver | 107 ; 13 | Ø7,6 |
+| LED RGB | 74,3 ; 42 | Ø5,3 (sin tubo: no hay lugar; pegalo) |
+| Sonido | — | va por la pared frontal (ver tabla de paredes) |
+| Tornillos (4) | 5 ; 5 · 115 ; 5 · 5 ; 45 · 115 ; 45 | Paso Ø3,4 + alojamiento de cabeza Ø6 × 3 |
+| Pilotos M2 de la placa de botones | OK + (−10 ; +10), (+10 ; +10), (−10 ; −10) | Ø1,6 en postes Ø5 |
+| Grabados | aro alrededor de la cruceta + marco de pantalla | 0,6 de ancho × 0,4 de profundidad |
 
 ### Tapa (pantalla 1,3")
 
@@ -167,25 +183,11 @@ El **reborde** de la tapa tiene muescas en esos mismos lugares y en las 4 column
 |---|---|---|
 | Ventana de la pantalla | 30 ; 24 | 30,1 × 15,6 por dentro, chaflán de 1 mm hacia afuera |
 | Bolsillo del vidrio (cara interior) | 30 ; 22,5 | 35,1 × 23,6 × 0,8 de profundidad |
-| Botón OK | 92 ; 25 | Ø9,1 |
-| 4 direcciones (arcos) | alrededor del OK | radio 6,5 – 14,8, 56° cada uno (+ redondeo) |
+| OK / direcciones | 92 ; 25 | igual que la 2,42" |
 | Volver | 106 ; 13 | Ø7,6 |
 | LED RGB | 54 ; 42 | Ø5,3 (con tubo porta-LED abajo) |
 | Sonido (grilla hexagonal) | 67,5 ; 36 | 13 agujeros Ø1,5, paso 2,3 |
-| Tornillos (4) | 5 ; 5 · 115 ; 5 · 5 ; 45 · 115 ; 45 | Paso Ø3,4 + alojamiento de cabeza Ø6 × 3 |
-| Pilotos M2 de la placa de botones | OK + (−10 ; +10), (+10 ; +10), (−10 ; −10) | Ø1,6 en postes Ø5 |
-| Grabados | aro alrededor de la cruceta + marco de pantalla | 0,6 de ancho × 0,4 de profundidad |
-
-### Tapa (pantalla 2,42")
-
-| Recorte | Centro (X ; Y) | Tamaño |
-|---|---|---|
-| Ventana de la pantalla | 40,5 ; 24 | 55,6 × 28,1, chaflán de 1 mm |
-| Bolsillo del vidrio | 40,5 ; 23,5 | 60,6 × 34,6 × 1,2 |
-| OK / direcciones | 93 ; 25 | igual que la 1,3" |
-| Volver | 107 ; 13 | Ø7,6 |
-| LED RGB | 74,3 ; 42 | Ø5,3 (sin tubo: no hay lugar; pegalo) |
-| Sonido | — | va por la pared frontal (ver tabla de paredes) |
+| Tornillos, pilotos y grabados | | igual que la 2,42" |
 
 Planos acotados: `png/planos/P1…P8` (cortes longitudinal, por la pantalla y por la cruceta; planta de la tapa; alzado de cada pared).
 
@@ -204,6 +206,7 @@ Planos acotados: `png/planos/P1…P8` (cortes longitudinal, por la pantalla y po
 | Capuchón Volver | 1 | ídem | ídem |
 
 Los separadores, pestañas, pisadores, postes, escuadras y el corral **vienen impresos** con la base o la tapa.
+Con la pantalla de 1,3" usá los STL de `stl/variante_13/` (cambian la tapa y la pared frontal de la base).
 
 ## 7. Ferretería y materiales
 
@@ -217,6 +220,7 @@ Los separadores, pestañas, pisadores, postes, escuadras y el corral **vienen im
 | Tira hembra acodada 1 × 8 | 1 | Puerto de expansión. |
 | Cinta doble faz fina | — | RC522 y batería. |
 | Pegamento termofusible o silicona neutra | — | OLED, LED RGB, interruptor. |
+| Pantalla OLED 2,42" SSD1309 128 × 64 | 1 | Módulo de **61,5 × 39,5 mm**, 7 pines SPI. Ver sección 13 para comprarla. |
 
 ---
 
@@ -229,8 +233,8 @@ Los separadores, pestañas, pisadores, postes, escuadras y el corral **vienen im
 5. **Interruptor**: en su cuna de la pared derecha, con la palanquita en la ranura. Verificá que corra los 3 mm y fijalo con una gota de pegamento.
 6. **Placa perforada principal**: cortá las 2 muescas (6,5 × 4,8 mm) de las esquinas izquierdas. Soldá el ESP32 con el borde del USB-C sobre el borde izquierdo de la placa (ver tabla de la sección 4), el cargador con el micro-USB sobre el borde trasero, el buzzer, el LED IR y el receptor acostados mirando al borde frontal, y la tira GPIO acodada en el borde trasero. Cortá todas las patas a ras por abajo (máx. 2 mm) y respetá las zonas libres de soldaduras.
 7. **Presentá la placa**: entrala inclinada, primero el lado izquierdo (USB-C en su hueco), y bajala hasta que apoye en las pestañas y los separadores. El micro-USB y la tira GPIO tienen que coincidir con sus ranuras. Hacé las conexiones a la batería, el interruptor y el RC522.
-8. **Tapa, OLED**: apoyá la tapa boca abajo, meté el OLED entre las escuadras (vidrio dentro del bolsillo) y fijalo con 4 gotas en las esquinas. Si la pantalla trae pines, cortalos o soldá cables directamente.
-9. **Tapa, LED RGB**: metelo en su tubo desde adentro hasta que la pestañita haga tope; una gota de pegamento.
+8. **Tapa, OLED**: apoyá la tapa boca abajo, meté el OLED entre las escuadras (vidrio dentro del bolsillo) y fijalo con 4 gotas en las esquinas. **No le sueldes la tira de pines**: con la 2,42" quedan sólo 1,8 mm hasta el ESP32. Soldá cables finos directo a los agujeros y doblalos al costado.
+9. **Tapa, LED RGB**: con la 2,42", metelo desde adentro hasta que la punta quede al ras de la tapa y fijalo con una gota de pegamento. Con la 1,3", metelo en su tubo hasta que la pestañita haga tope.
 10. **Capuchones**: con la tapa boca abajo, poné los 6 capuchones en sus agujeros (las flechas mirando hacia afuera de la cruceta). La pestaña queda del lado de adentro y no deja que se caigan.
 11. **Placa de botones**: soldá los 6 pulsadores (OK en el centro, direcciones a 10,16 mm = 4 agujeros, Volver a 14 mm a la derecha y 12 mm hacia atrás del OK). Usá la tapa con los capuchones puestos como plantilla para marcar los 3 agujeros de los postes. Atornillala con los 3 M2 × 6 sobre los capuchones.
 12. **Cierre**: conectá los cables de la tapa (OLED, botones, LED) al ESP32, verificá que no quede ningún cable sobre el reborde, cerrá y poné los 4 M3 × 8 sin apretar de más.
@@ -256,11 +260,11 @@ de pared fina, con 3 perímetros y 20 % de relleno quedan cerca del valor macizo
 
 | Pieza | Volumen | PLA aprox. |
 |---|---|---|
-| Base | 26,2 cm³ | ~30 g |
+| Base | 26,1 cm³ | ~30 g |
+| Tapa 2,42" | 11,8 cm³ | ~14 g |
 | Tapa 1,3" | 15,6 cm³ | ~18 g |
-| Tapa 2,42" | 12,4 cm³ | ~14 g |
 | 6 capuchones | 2,4 cm³ | ~3 g |
-| **Total (1,3")** | | **~50 g** |
+| **Total (2,42")** | | **~47 g** (con la 1,3": ~50 g) |
 
 ---
 
@@ -281,12 +285,13 @@ Luces y ajustes a propósito:
 | LED IR / receptor ↔ placa perforada | 0,3 mm | Van acostados apenas sobre la placa. |
 | ESP32 ↔ funda del cable USB-C | 0,45 mm | La funda entra hasta el conector. |
 | Cargador ↔ placa de botones | 0,59 mm (en X) | |
-| ESP32 ↔ OLED | 2,2 mm (1,3") / 1,8 mm (2,42") | |
+| ESP32 ↔ OLED | 1,8 mm (2,42") / 2,2 mm (1,3") | Por eso el OLED va sin tira de pines. |
 | RC522 ↔ soldaduras de la placa | 3,5 mm | |
 | Batería ↔ soldaduras | 2,0 mm | |
-| Buzzer ↔ tapa | 3,9 mm (1,3") | |
 | **Buzzer ↔ OLED 2,42"** | **0,3 mm** | Justo. Si conseguís un buzzer de 8,5 mm de alto, mejor. |
-| LED RGB ↔ OLED/buzzer/placa de botones (2,42") | 0,4 mm | |
+| Buzzer ↔ tapa | 3,9 mm (1,3") | |
+| LED RGB ↔ PCB del OLED 2,42" | 0,55 mm | En X. La pestañita del LED queda 1,6 mm más abajo que el PCB, así que no se tocan. Las escuadras de esa esquina están recortadas alrededor del LED. |
+| LED RGB ↔ buzzer / placa de botones (2,42") | 0,4 mm | |
 
 ![Corte longitudinal](png/planos/P1_seccion_longitudinal.png)
 
@@ -316,12 +321,12 @@ Todo lo demás se recalcula solo. Después corré `./verificar.sh` para confirma
 | LED IR | Diámetro y largo del cuerpo | `irled_d`, `irled_largo` | 5; 8,6 |
 | Receptor IR | Ancho × alto de la cara que mira afuera × profundidad | `irrx_ancho`, `irrx_alto`, `irrx_prof` | 6 × 5 × 6 |
 | Tira GPIO acodada | Largo del cuerpo hacia adentro y alto del plástico | `gpio_prof`, `gpio_cuerpo` | 8,5; 2,54 |
-| OLED 1,3": PCB | Ancho × alto del módulo | `o13_mod` | 35 × 33 |
-| OLED 1,3": alto total | Vidrio + PCB + componentes de atrás | `o13_alto` | 4 |
-| OLED 1,3": vidrio | Tamaño, espesor y desplazamiento de su centro respecto del centro del PCB | `o13_vidrio`, `o13_vidrio_h`, `o13_vidrio_d` | 34,5 × 23; 1,6; (0 ; −2,5) |
-| **OLED 1,3": zona visible** | Rectángulo de píxeles encendidos y su desplazamiento | `o13_vis`, `o13_vis_d` | 29,5 × 15; (0 ; −1) |
-| OLED 1,3": agujeros de montaje | Separación entre centros y diámetro (sólo si usás `oled_pernos`) | `o13_agujeros`, `o13_agujero_d` | 30,4 × 28,5; Ø2 |
-| OLED 2,42" (si la usás) | Lo mismo que la 1,3" | `o24_*` | ver archivo |
+| **OLED 2,42": PCB** | Ancho × alto del módulo | `o24_mod` | 61,5 × 39,5 |
+| OLED 2,42": alto total | Vidrio + PCB + componentes de atrás (**sin** tira de pines) | `o24_alto` | 4,8 |
+| OLED 2,42": vidrio | Tamaño, espesor y desplazamiento de su centro respecto del centro del PCB | `o24_vidrio`, `o24_vidrio_h`, `o24_vidrio_d` | 60,5 × 37; 2,0; (0 ; 0) |
+| **OLED 2,42": zona visible** | Rectángulo de píxeles encendidos (+ 0,5 por lado) y su desplazamiento | `o24_vis`, `o24_vis_d` | 56 × 28,5; (0 ; −1) |
+| OLED 2,42": agujeros de montaje | Separación entre centros y diámetro (sólo si usás `oled_pernos`) | `o24_agujeros`, `o24_agujero_d` | 56 × 34; Ø2,5 |
+| OLED 1,3" (si usás esa) | Lo mismo, con las variables `o13_*` | `o13_mod`, `o13_alto`, `o13_vidrio`… | 35 × 33; 4; vidrio 34,5 × 23 |
 | Pulsadores | Lado del cuerpo y **alto total** (placa → punta del botón) | `puls_lado`, `puls_alto` | 6; 5 |
 | Placa de botones | Espesor | `pb_esp` | 1,6 |
 | LED RGB | Diámetro, alto total y pestañita | `led_d`, `led_alto`, `led_ala_d` | 5; 8,6; 5,8 |
@@ -329,8 +334,9 @@ Todo lo demás se recalcula solo. Después corré `./verificar.sh` para confirma
 | Insertos M3 | Agujero que pide el fabricante y largo del inserto + 0,5 | `inserto_d`, `inserto_prof` | 4,0; 6 |
 
 Consejos: la **zona visible** del OLED se mide mejor con la pantalla prendida mostrando un rectángulo
-lleno. Si el vidrio no está centrado en el PCB, el desplazamiento `_vidrio_d` es lo que más importa para que la
-ventana coincida.
+lleno. Lo que más importa para que la ventana coincida es `o24_vis_d`: medí desde el borde de abajo del PCB
+hasta el borde de abajo de los píxeles prendidos, y lo mismo arriba. La mitad de la diferencia es el desplazamiento.
+Con la 2,42" el bolsillo del vidrio ya cubre todo el alto del PCB, así que `o24_vidrio_d` casi no influye.
 
 ---
 
@@ -346,13 +352,24 @@ ventana coincida.
 
 ---
 
-## 13. Variante pantalla 2,42"
+## 13. Las dos pantallas
 
-Poné `pantalla = "2.42"` (o `PANTALLA=2.42 ./generar.sh`). Cambia sólo la tapa: ventana 55,6 × 28,1, cruceta
-1 mm más a la derecha, LED RGB en X 74,3, sin agujeros de sonido en la tapa (pasan a la pared frontal de la base)
-y 2 pisadores en lugar de 3. Las piezas internas de abajo no se mueven. Medidas exteriores iguales.
+**Por defecto: OLED 2,42" SSD1309 128 × 64**, módulo de **61,5 × 39,5 mm**. Para la 1,3" poné `pantalla = "1.3"`
+(o `PANTALLA=1.3 ./generar.sh`, que deja los STL en `stl/variante_13/`). Cambia la tapa (ventana 30,1 × 15,6,
+cruceta 1 mm más a la izquierda, LED RGB en X 54 con tubo, agujeros de sonido en la tapa, 3 pisadores en lugar
+de 2) y, en la base, sólo la pared frontal (sin las ranuras de sonido). Las piezas internas de abajo y las medidas
+exteriores no cambian. Si armás los dos aparatos, imprimí los dos juegos completos.
 
-![Variante 2,42"](png/variante_242/09_vista_arriba.png)
+### Cómo comprar la 2,42"
+
+- Buscá **"oled 2.42 ssd1309 128x64"** (o "oled 2.42 spi 7 pines"). Color de los píxeles a gusto: blanco, azul, amarillo o verde.
+- Confirmá en la publicación o preguntale al vendedor: **módulo de 61,5 × 39,5 mm**, panel (vidrio) de 60,5 × 37,
+  controlador **SSD1309**, 7 pines (GND, VCC, SCL, SDA, RES, DC, CS). Funciona con U8g2: `U8G2_SSD1309_128X64_NONAME2_F_4W_HW_SPI` (si la imagen sale corrida, probá `NONAME0`).
+- **No sirve** un módulo de ~71 × 43 mm (es otra placa, más grande) ni una "pantalla 1.9 pulgadas 170 × 320 ST7789":
+  esa es una TFT a color, de otro tamaño (27 × 51 mm, vertical) y con pin BLK de luz de fondo. Para esa haría falta otra tapa.
+- Si te llega con otras medidas, cambiá `o24_mod` (y lo que midas de la sección 11) y corré `./verificar.sh`.
+
+![Variante 1,3"](png/variante_13/09_vista_arriba.png)
 
 ---
 
@@ -372,6 +389,7 @@ y 2 pisadores en lugar de 3. Las piezas internas de abajo no se mueven. Medidas 
 | `png/planos/P1…P3` | Cortes: longitudinal, por la pantalla, por la cruceta (con alturas) |
 | `png/planos/P4_planta_tapa.png` | Planta de la tapa acotada |
 | `png/planos/P5…P8` | Alzados de las paredes trasera, frontal, izquierda y derecha con cada recorte acotado |
+| `png/variante_13/…` | Las mismas imágenes y planos con la pantalla de 1,3" |
 
 ![Explotado](png/06_ensamble_explotado.png)
 
@@ -381,7 +399,7 @@ y 2 pisadores en lugar de 3. Las piezas internas de abajo no se mueven. Medidas 
 
 1. **Prueba de tapa** (`stl/tapa.stl` + `stl/capuchones.stl`). Revisá que:
    - la ventana coincida con la zona visible de **tu** OLED (prendela mostrando un rectángulo lleno),
-   - el módulo entre justo entre las escuadras y el vidrio en su bolsillo,
+   - el módulo entre justo entre las escuadras y el vidrio asiente en su bolsillo (con la 2,42", que el módulo quede al ras de las escuadras: si queda más bajo, toca el buzzer),
    - los capuchones bajen sin trabarse y no bailen (si no: ajustá `holgura`),
    - con la placa de botones atornillada, cada capuchón haga "clic" sin quedar apretado.
 2. Corregí `parametros.scad` con lo que midas (sección 11), regenerá y corré `./verificar.sh`.

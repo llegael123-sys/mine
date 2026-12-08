@@ -108,6 +108,7 @@ footer{font-size:14px;color:var(--muted)}
 #lbzona.zoom img{max-width:none;max-height:none;width:260%;cursor:zoom-out}
 @media(min-width:900px){#lbzona.zoom img{width:160%}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0 2px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--muted)}.stack td:first-child{padding-left:0;font-weight:600;font-size:14px}.stack td:first-child::before{content:none}.stack td:empty{display:none}}
+#compras ul{margin:8px 0 0;padding-left:1.2em;line-height:1.55;max-width:75ch}#compras li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -116,11 +117,11 @@ footer{font-size:14px;color:var(--muted)}
     <div class="top">
       <div>
         <h1>Carcasa ESP32</h1>
-        <p>Base, tapa y 6 capuchones para un gadget de bolsillo con pantalla OLED, RFID, infrarrojo y cruceta. Diseño paramétrico en OpenSCAD, verificado sin choques.</p>
+        <p>Base, tapa y 6 capuchones para un gadget de bolsillo con pantalla OLED de 2,42″ (o 1,3″), RFID, infrarrojo y cruceta. Diseño paramétrico en OpenSCAD, verificado sin choques.</p>
       </div>
       <div class="seg" role="group" aria-label="Pantalla">
-        <button type="button" data-v="13" aria-pressed="true">OLED 1,3″</button>
-        <button type="button" data-v="242" aria-pressed="false">OLED 2,42″</button>
+        <button type="button" data-v="242" aria-pressed="true">OLED 2,42″</button>
+        <button type="button" data-v="13" aria-pressed="false">OLED 1,3″</button>
       </div>
     </div>
     <div class="escena">
@@ -207,7 +208,7 @@ footer{font-size:14px;color:var(--muted)}
         <tr><td>Placa perforada</td><td class="n">10,6 – 12,2</td></tr>
         <tr><td>Placa de botones</td><td class="n">17,6 – 19,2</td></tr>
         <tr><td>Tope del ESP32</td><td class="n">20,2</td></tr>
-        <tr><td>OLED 1,3″ / 2,42″</td><td class="n">22,4 – 26,4 / 22,0 – 26,8</td></tr>
+        <tr><td>OLED 2,42″ / 1,3″</td><td class="n">22,0 – 26,8 / 22,4 – 26,4</td></tr>
         <tr><td>Unión base/tapa</td><td class="n">23,0</td></tr>
         <tr><td>Cara interior de la tapa</td><td class="n">25,6</td></tr>
         <tr><td>Cara de arriba</td><td class="n">28,0</td></tr>
@@ -228,10 +229,11 @@ footer{font-size:14px;color:var(--muted)}
       </tbody></table>
       <h3>Bajo la tapa</h3>
       <table class="stack"><thead><tr><th>Pieza</th><th>Lugar</th><th>Sujeción</th></tr></thead><tbody>
-        <tr><td>OLED 1,3″</td><td>Centro X 30 · Y 25</td><td>4 escuadras + bolsillo de 0,8 mm para el vidrio; gotas de silicona. Opción <code>oled_pernos</code>.</td></tr>
-        <tr><td>Placa de botones ~34,7 × 32,7</td><td>X 76,6–111,3 · Y 7,8–40,4</td><td>3 postes Ø5 con tornillos M2 × 6.</td></tr>
-        <tr><td>6 pulsadores 6 × 6 × 5</td><td>OK en X 92 · Y 25</td><td>Direcciones a 10,16 mm; Volver a +14 ; −12 del OK.</td></tr>
-        <tr><td>LED RGB 5 mm</td><td>X 54 · Y 42</td><td>Tubo en la tapa; la pestañita hace tope.</td></tr>
+        <tr><td>OLED 2,42″ 61,5 × 39,5</td><td>Centro X 40,5 · Y 25</td><td>Escuadras en las esquinas + bolsillo de 1,2 mm para el vidrio; gotas de silicona. Sin tira de pines. Opción <code>oled_pernos</code>.</td></tr>
+        <tr><td>OLED 1,3″ 35 × 33</td><td>Centro X 30 · Y 25</td><td>Igual, con bolsillo de 0,8 mm.</td></tr>
+        <tr><td>Placa de botones ~34,7 × 32,7</td><td>X 77,6–112,3 · Y 7,8–40,4 (1,3″: X 76,6–111,3)</td><td>3 postes Ø5 con tornillos M2 × 6.</td></tr>
+        <tr><td>6 pulsadores 6 × 6 × 5</td><td>OK en X 93 · Y 25 (1,3″: X 92)</td><td>Direcciones a 10,16 mm; Volver a +14 ; −12 del OK.</td></tr>
+        <tr><td>LED RGB 5 mm</td><td>X 74,3 · Y 42 (1,3″: X 54)</td><td>2,42″: en su agujero con una gota. 1,3″: tubo en la tapa, la pestañita hace tope.</td></tr>
       </tbody></table>
     </div>
     <div>
@@ -241,7 +243,7 @@ footer{font-size:14px;color:var(--muted)}
         <tr><td>Muescas</td><td>0–6,5</td><td>0–4,8 y 37,2–42</td><td>Esquinas izquierdas, para las columnas.</td></tr>
         <tr><td>ESP32 (PCB 55 × 28)</td><td>0,7–55,7</td><td>6–34</td><td>USB-C al borde izquierdo; PCB a 2,5 mm sobre la placa.</td></tr>
         <tr><td>Cargador 17 × 25</td><td>56,7–73,7</td><td>−0,9–24,1</td><td>Micro-USB al borde trasero (sobresale 0,9).</td></tr>
-        <tr><td>Buzzer Ø12</td><td>65,2</td><td>32</td><td>Centro. Con 2,42″: 62,7 ; 34.</td></tr>
+        <tr><td>Buzzer Ø12</td><td>62,7</td><td>34</td><td>Centro. Con 1,3″: 65,2 ; 32.</td></tr>
         <tr><td>LED IR (acostado)</td><td>47,7</td><td>punta 43,7</td><td>0,3 mm sobre la placa, mirando al frente.</td></tr>
         <tr><td>Receptor IR</td><td>35,7</td><td>frente 43,7</td><td>Igual que el LED.</td></tr>
         <tr><td>Tira GPIO 1 × 8 acodada</td><td>77,5–97,9</td><td>−1,5–7</td><td>Boca hacia la pared trasera.</td></tr>
@@ -263,33 +265,34 @@ footer{font-size:14px;color:var(--muted)}
     <tr><td>Lanyard (túnel en U)</td><td>Derecha</td><td>Y 30,5 y 37,5 · Z 5</td><td>Ø3,2</td></tr>
     <tr><td>LED infrarrojo</td><td>Frontal</td><td>X 50 · Z 15</td><td>Ø5,6</td></tr>
     <tr><td>Receptor infrarrojo</td><td>Frontal</td><td>X 38 · Z 15</td><td>6,6 × 5,6</td></tr>
-    <tr><td>Sonido (sólo 2,42″)</td><td>Frontal</td><td>X 59,8–70,2 · Z 17,4</td><td>5 ranuras de 1,2 × 6 cada 2,6</td></tr>
+    <tr><td>Sonido (con 2,42″)</td><td>Frontal</td><td>X 59,8–70,2 · Z 17,4</td><td>5 ranuras de 1,2 × 6 cada 2,6 (con 1,3″ no van)</td></tr>
     <tr><td>Grabado RFID</td><td>Piso, por abajo</td><td>Zona del RC522</td><td>0,4 de profundidad</td></tr>
   </tbody></table>
   <div class="dos">
     <div>
-      <h3>Tapa con OLED 1,3″</h3>
+      <h3>Tapa con OLED 2,42″ (por defecto)</h3>
       <table class="stack"><thead><tr><th>Recorte</th><th>Centro X ; Y</th><th>Tamaño</th></tr></thead><tbody>
-        <tr><td>Ventana</td><td>30 ; 24</td><td>30,1 × 15,6, chaflán 1 mm</td></tr>
-        <tr><td>Bolsillo del vidrio</td><td>30 ; 22,5</td><td>35,1 × 23,6 × 0,8</td></tr>
-        <tr><td>OK</td><td>92 ; 25</td><td>Ø9,1</td></tr>
+        <tr><td>Ventana</td><td>40,5 ; 24</td><td>56,6 × 29,1, chaflán 1 mm</td></tr>
+        <tr><td>Bolsillo del vidrio</td><td>40,5 ; 25</td><td>61,1 × 40,0 × 1,2 (en Y cubre todo el PCB)</td></tr>
+        <tr><td>OK</td><td>93 ; 25</td><td>Ø9,1</td></tr>
         <tr><td>4 direcciones</td><td>alrededor del OK</td><td>Arcos de radio 6,5–14,8, 56°</td></tr>
-        <tr><td>Volver</td><td>106 ; 13</td><td>Ø7,6</td></tr>
-        <tr><td>LED RGB</td><td>54 ; 42</td><td>Ø5,3 con tubo</td></tr>
-        <tr><td>Sonido</td><td>67,5 ; 36</td><td>13 agujeros Ø1,5, paso 2,3</td></tr>
+        <tr><td>Volver</td><td>107 ; 13</td><td>Ø7,6</td></tr>
+        <tr><td>LED RGB</td><td>74,3 ; 42</td><td>Ø5,3, sin tubo (pegarlo)</td></tr>
+        <tr><td>Sonido</td><td>—</td><td>Por la pared frontal</td></tr>
         <tr><td>Tornillos</td><td>a 5 mm de los bordes</td><td>Ø3,4 + cabeza Ø6 × 3</td></tr>
         <tr><td>Pilotos M2</td><td>OK + (−10 ; 10), (10 ; 10), (−10 ; −10)</td><td>Ø1,6 en postes Ø5</td></tr>
       </tbody></table>
     </div>
     <div>
-      <h3>Tapa con OLED 2,42″</h3>
+      <h3>Tapa con OLED 1,3″</h3>
       <table class="stack"><thead><tr><th>Recorte</th><th>Centro X ; Y</th><th>Tamaño</th></tr></thead><tbody>
-        <tr><td>Ventana</td><td>40,5 ; 24</td><td>55,6 × 28,1, chaflán 1 mm</td></tr>
-        <tr><td>Bolsillo del vidrio</td><td>40,5 ; 23,5</td><td>60,6 × 34,6 × 1,2</td></tr>
-        <tr><td>OK y direcciones</td><td>93 ; 25</td><td>Como la 1,3″</td></tr>
-        <tr><td>Volver</td><td>107 ; 13</td><td>Ø7,6</td></tr>
-        <tr><td>LED RGB</td><td>74,3 ; 42</td><td>Ø5,3, sin tubo (pegarlo)</td></tr>
-        <tr><td>Sonido</td><td>—</td><td>Por la pared frontal</td></tr>
+        <tr><td>Ventana</td><td>30 ; 24</td><td>30,1 × 15,6, chaflán 1 mm</td></tr>
+        <tr><td>Bolsillo del vidrio</td><td>30 ; 22,5</td><td>35,1 × 23,6 × 0,8</td></tr>
+        <tr><td>OK y direcciones</td><td>92 ; 25</td><td>Como la 2,42″</td></tr>
+        <tr><td>Volver</td><td>106 ; 13</td><td>Ø7,6</td></tr>
+        <tr><td>LED RGB</td><td>54 ; 42</td><td>Ø5,3 con tubo</td></tr>
+        <tr><td>Sonido</td><td>67,5 ; 36</td><td>13 agujeros Ø1,5, paso 2,3</td></tr>
+        <tr><td>Tornillos y pilotos</td><td>—</td><td>Como la 2,42″</td></tr>
       </tbody></table>
       <p class="nota">El reborde de la tapa tiene muescas en los mismos lugares que los recortes de las paredes y en las 4 columnas.</p>
     </div>
@@ -306,7 +309,7 @@ footer{font-size:14px;color:var(--muted)}
         <tr><td>Tapa (<code>stl/tapa.stl</code>)</td><td>1</td><td>Boca abajo: girala 180° en el laminador.</td></tr>
         <tr><td>Capuchones (<code>stl/capuchones.stl</code>)</td><td>4 + OK + Volver</td><td>Pestaña contra la cama, como salen.</td></tr>
       </tbody></table>
-      <p class="nota">Separadores, pestañas, pisadores, postes, escuadras y el corral salen impresos con la base o la tapa. Con 2,42″ usá los STL de <code>stl/variante_242/</code>.</p>
+      <p class="nota">Separadores, pestañas, pisadores, postes, escuadras y el corral salen impresos con la base o la tapa. Con la 1,3″ usá los STL de <code>stl/variante_13/</code>.</p>
     </div>
     <div>
       <h3>Ferretería</h3>
@@ -321,6 +324,13 @@ footer{font-size:14px;color:var(--muted)}
       </tbody></table>
     </div>
   </div>
+  <h3>Cómo comprar la pantalla de 2,42″</h3>
+  <ul>
+    <li>Buscá <b>“oled 2.42 ssd1309 128x64”</b> (o “oled 2.42 spi 7 pines”). El color de los píxeles es a gusto: blanco, azul, amarillo o verde.</li>
+    <li>Confirmá con el vendedor: <b>módulo de 61,5 × 39,5 mm</b>, vidrio de 60,5 × 37, controlador SSD1309, 7 pines (GND, VCC, SCL, SDA, RES, DC, CS). En U8g2: <code>U8G2_SSD1309_128X64_NONAME2_F_4W_HW_SPI</code> (si sale corrida, <code>NONAME0</code>).</li>
+    <li><b>No sirve</b> un módulo de ~71 × 43 mm ni una “pantalla 1.9 pulgadas 170 × 320 ST7789”: esa es una TFT a color, vertical, de 27 × 51 mm, con pin BLK de luz de fondo. Necesitaría otra tapa.</li>
+    <li>Si te llega con otras medidas, cambiá <code>o24_mod</code> y corré <code>./verificar.sh</code>.</li>
+  </ul>
 </div></section>
 
 <section class="band" id="armado"><div class="in">
@@ -333,8 +343,8 @@ footer{font-size:14px;color:var(--muted)}
     <li><div><b>Interruptor.</b> En su cuna con la palanquita en la ranura; probá que corra 3 mm y fijalo con una gota.</div></li>
     <li><div><b>Placa perforada.</b> Cortá las 2 muescas de 6,5 × 4,8. Soldá ESP32, cargador, buzzer, IR y tira GPIO según la tabla de “Interior”. Patas a ras por abajo y zonas libres respetadas.</div></li>
     <li><div><b>Presentá la placa.</b> Entrala inclinada, primero el lado del USB-C, y bajala hasta las pestañas y los separadores. Conectá batería, interruptor y RC522.</div></li>
-    <li><div><b>OLED.</b> Tapa boca abajo, módulo entre las escuadras con el vidrio en su bolsillo, 4 gotas en las esquinas. Pines cortados o cables directos.</div></li>
-    <li><div><b>LED RGB.</b> En su tubo desde adentro hasta que la pestañita haga tope; una gota.</div></li>
+    <li><div><b>OLED.</b> Tapa boca abajo, módulo entre las escuadras con el vidrio en su bolsillo, 4 gotas en las esquinas. Sin tira de pines: con la 2,42″ quedan 1,8 mm hasta el ESP32. Soldá cables finos directo.</div></li>
+    <li><div><b>LED RGB.</b> 2,42″: desde adentro hasta que la punta quede al ras, con una gota. 1,3″: en su tubo hasta que la pestañita haga tope.</div></li>
     <li><div><b>Capuchones.</b> Con la tapa boca abajo, los 6 en sus agujeros, flechas hacia afuera de la cruceta. La pestaña queda adentro.</div></li>
     <li><div><b>Placa de botones.</b> Pulsadores soldados (OK al centro, direcciones a 10,16 mm, Volver a 14 a la derecha y 12 hacia atrás). Usá la tapa como plantilla para marcar los 3 agujeros y atornillá con los M2 × 6.</div></li>
     <li><div><b>Cierre.</b> Conectá la tapa al ESP32, que ningún cable pise el reborde, y poné los 4 M3 × 8 sin apretar de más.</div></li>
@@ -354,11 +364,11 @@ footer{font-size:14px;color:var(--muted)}
       <tr><td>Primera capa</td><td>Lenta en la tapa: es la cara que se ve.</td></tr>
     </tbody></table>
     <table><thead><tr><th>Pieza</th><th>Volumen</th><th>PLA</th></tr></thead><tbody>
-      <tr><td>Base</td><td class="n">26,2 cm³</td><td class="n">~30 g</td></tr>
+      <tr><td>Base</td><td class="n">26,1 cm³</td><td class="n">~30 g</td></tr>
+      <tr><td>Tapa 2,42″</td><td class="n">11,8 cm³</td><td class="n">~14 g</td></tr>
       <tr><td>Tapa 1,3″</td><td class="n">15,6 cm³</td><td class="n">~18 g</td></tr>
-      <tr><td>Tapa 2,42″</td><td class="n">12,4 cm³</td><td class="n">~14 g</td></tr>
       <tr><td>6 capuchones</td><td class="n">2,4 cm³</td><td class="n">~3 g</td></tr>
-      <tr><td><b>Total con 1,3″</b></td><td></td><td class="n"><b>~50 g</b></td></tr>
+      <tr><td><b>Total con 2,42″</b></td><td></td><td class="n"><b>~47 g</b> (1,3″: ~50 g)</td></tr>
     </tbody></table>
   </div>
 </div></section>
@@ -371,11 +381,12 @@ footer{font-size:14px;color:var(--muted)}
     <tr><td>LED IR / receptor ↔ placa</td><td class="n">0,3 mm</td><td>Acostados apenas sobre la placa.</td></tr>
     <tr><td>ESP32 ↔ funda USB-C</td><td class="n">0,45 mm</td><td>La funda entra hasta el conector.</td></tr>
     <tr><td>Cargador ↔ placa de botones</td><td class="n">0,59 mm</td><td>En X.</td></tr>
-    <tr><td>ESP32 ↔ OLED</td><td class="n">2,2 / 1,8 mm</td><td>1,3″ / 2,42″.</td></tr>
+    <tr><td>ESP32 ↔ OLED</td><td class="n">1,8 / 2,2 mm</td><td>2,42″ / 1,3″. Por eso el OLED va sin pines.</td></tr>
     <tr><td>RC522 ↔ soldaduras</td><td class="n">3,5 mm</td><td></td></tr>
     <tr><td>Batería ↔ soldaduras</td><td class="n">2,0 mm</td><td></td></tr>
     <tr><td>Buzzer ↔ OLED 2,42″</td><td class="n">0,3 mm</td><td>Justo: si conseguís un buzzer de 8,5 mm de alto, mejor.</td></tr>
-    <tr><td>LED RGB ↔ OLED, buzzer y placa de botones (2,42″)</td><td class="n">0,4 mm</td><td></td></tr>
+    <tr><td>LED RGB ↔ PCB del OLED 2,42″</td><td class="n">0,55 mm</td><td>En X; la pestañita del LED queda 1,6 mm más abajo que el PCB. Las escuadras de esa esquina están recortadas alrededor del LED.</td></tr>
+    <tr><td>LED RGB ↔ buzzer y placa de botones (2,42″)</td><td class="n">0,4 mm</td><td></td></tr>
   </tbody></table>
 </div></section>
 
@@ -400,18 +411,18 @@ footer{font-size:14px;color:var(--muted)}
     <tr><td>LED IR</td><td>Diámetro y largo del cuerpo</td><td><code>irled_d</code> <code>irled_largo</code></td><td>5 ; 8,6</td></tr>
     <tr><td>Receptor IR</td><td>Ancho y alto de la cara de afuera, profundidad</td><td><code>irrx_ancho</code> <code>irrx_alto</code> <code>irrx_prof</code></td><td>6 × 5 × 6</td></tr>
     <tr><td>Tira GPIO acodada</td><td>Largo del cuerpo hacia adentro, alto del plástico</td><td><code>gpio_prof</code> <code>gpio_cuerpo</code></td><td>8,5 ; 2,54</td></tr>
-    <tr><td>OLED 1,3″, módulo</td><td>PCB ancho × alto; alto total (vidrio + PCB + componentes)</td><td><code>o13_mod</code> <code>o13_alto</code></td><td>35 × 33 ; 4</td></tr>
-    <tr><td>OLED 1,3″, vidrio</td><td>Tamaño, espesor y corrimiento de su centro respecto del PCB</td><td><code>o13_vidrio</code> <code>o13_vidrio_h</code> <code>o13_vidrio_d</code></td><td>34,5 × 23 ; 1,6 ; (0 ; −2,5)</td></tr>
-    <tr><td>OLED 1,3″, zona visible</td><td>Rectángulo de píxeles prendidos y su corrimiento</td><td><code>o13_vis</code> <code>o13_vis_d</code></td><td>29,5 × 15 ; (0 ; −1)</td></tr>
-    <tr><td>OLED 1,3″, agujeros</td><td>Separación entre centros y diámetro (sólo con <code>oled_pernos</code>)</td><td><code>o13_agujeros</code> <code>o13_agujero_d</code></td><td>30,4 × 28,5 ; Ø2</td></tr>
-    <tr><td>OLED 2,42″</td><td>Lo mismo que la 1,3″</td><td><code>o24_*</code></td><td>ver archivo</td></tr>
+    <tr><td>OLED 2,42″, módulo</td><td>PCB ancho × alto; alto total sin pines (vidrio + PCB + componentes)</td><td><code>o24_mod</code> <code>o24_alto</code></td><td>61,5 × 39,5 ; 4,8</td></tr>
+    <tr><td>OLED 2,42″, vidrio</td><td>Tamaño, espesor y corrimiento de su centro respecto del PCB</td><td><code>o24_vidrio</code> <code>o24_vidrio_h</code> <code>o24_vidrio_d</code></td><td>60,5 × 37 ; 2,0 ; (0 ; 0)</td></tr>
+    <tr><td>OLED 2,42″, zona visible</td><td>Píxeles prendidos + 0,5 por lado, y su corrimiento</td><td><code>o24_vis</code> <code>o24_vis_d</code></td><td>56 × 28,5 ; (0 ; −1)</td></tr>
+    <tr><td>OLED 2,42″, agujeros</td><td>Separación entre centros y diámetro (sólo con <code>oled_pernos</code>)</td><td><code>o24_agujeros</code> <code>o24_agujero_d</code></td><td>56 × 34 ; Ø2,5</td></tr>
+    <tr><td>OLED 1,3″ (si usás esa)</td><td>Lo mismo, con las variables <code>o13_*</code></td><td><code>o13_mod</code> <code>o13_vidrio</code> <code>o13_vis</code></td><td>35 × 33 ; 34,5 × 23 ; 29,5 × 15</td></tr>
     <tr><td>Pulsadores</td><td>Lado y alto total (placa → punta)</td><td><code>puls_lado</code> <code>puls_alto</code></td><td>6 ; 5</td></tr>
     <tr><td>Placa de botones</td><td>Espesor</td><td><code>pb_esp</code></td><td>1,6</td></tr>
     <tr><td>LED RGB</td><td>Diámetro, alto total, pestañita</td><td><code>led_d</code> <code>led_alto</code> <code>led_ala_d</code></td><td>5 ; 8,6 ; 5,8</td></tr>
     <tr><td>Tornillos M3</td><td>Diámetro y alto de la cabeza</td><td><code>cabeza_d</code> <code>cabeza_alto</code></td><td>6 (alojamiento) ; 3</td></tr>
     <tr><td>Insertos M3</td><td>Agujero que pide el fabricante; largo + 0,5</td><td><code>inserto_d</code> <code>inserto_prof</code></td><td>4,0 ; 6</td></tr>
   </tbody></table>
-  <p class="nota">La zona visible del OLED se mide mejor con la pantalla prendida mostrando un rectángulo lleno. Si el vidrio no está centrado en el PCB, su corrimiento es lo que más importa para que la ventana coincida.</p>
+  <p class="nota">La zona visible del OLED se mide mejor con la pantalla prendida mostrando un rectángulo lleno. Lo que más importa para que la ventana coincida es <code>o24_vis_d</code>: medí del borde de abajo del PCB al borde de abajo de los píxeles, lo mismo arriba, y la mitad de la diferencia es el corrimiento. Con la 2,42″ el bolsillo ya cubre todo el alto del PCB, así que el corrimiento del vidrio casi no influye.</p>
 </div></section>
 
 <section class="band" id="cambios"><div class="in">
@@ -423,13 +434,13 @@ footer{font-size:14px;color:var(--muted)}
     <tr><td>Sonido del buzzer en tapa o pared</td><td>Tapa con 1,3″; pared frontal con 2,42″</td><td>Con la 2,42″ el buzzer queda bajo la pantalla.</td></tr>
     <tr><td>Tubo del LED RGB</td><td>Sólo con 1,3″</td><td>Con la 2,42″ no hay lugar entre pantalla y placa de botones.</td></tr>
   </tbody></table>
-  <p class="nota">Con <code>pantalla = "2.42"</code> sólo cambia la tapa: ventana 55,6 × 28,1, cruceta 1 mm a la derecha, LED en X 74,3, sonido por la pared frontal y 2 pisadores en lugar de 3. Las medidas exteriores son las mismas.</p>
+  <p class="nota">Por defecto va la 2,42″. Con <code>pantalla = "1.3"</code> cambian la tapa (ventana 30,1 × 15,6, cruceta 1 mm a la izquierda, LED en X 54 con tubo, sonido por la tapa, 3 pisadores en lugar de 2) y la pared frontal de la base (sin ranuras de sonido). Las medidas exteriores son las mismas. Para armar los dos aparatos, imprimí los dos juegos completos.</p>
 </div></section>
 
 <section class="band primero" id="primero"><div class="in">
   <h2>Qué imprimir primero</h2>
   <ol class="pasos">
-    <li><div><b>Sólo la tapa y los capuchones.</b> Revisá que la ventana coincida con la zona visible de tu OLED (prendida, con un rectángulo lleno), que el módulo entre justo entre las escuadras, que los capuchones bajen sin trabarse ni bailar y que cada botón haga clic con la placa atornillada.</div></li>
+    <li><div><b>Sólo la tapa y los capuchones.</b> Revisá que la ventana coincida con la zona visible de tu OLED (prendida, con un rectángulo lleno), que el módulo entre justo entre las escuadras con el vidrio asentado en su bolsillo (si queda más bajo, toca el buzzer), que los capuchones bajen sin trabarse ni bailar y que cada botón haga clic con la placa atornillada.</div></li>
     <li><div><b>Corregí y verificá.</b> Pasá tus medidas a <code>parametros.scad</code>, regenerá y corré <code>./verificar.sh</code>.</div></li>
     <li><div><b>Recién ahí la base</b>, que es la impresión larga, y una tapa nueva si cambiaste algo.</div></li>
   </ol>
@@ -438,8 +449,8 @@ footer{font-size:14px;color:var(--muted)}
 <footer class="band" id="archivos"><div class="in">
   <h2 style="color:var(--ink)">Archivos</h2>
   <p>STL, código OpenSCAD y esta guía en Markdown están en la rama del repositorio: <a href="https://github.com/llegael123-sys/mine/tree/claude/esp32-flipper-housing-qndxzy/carcasa-esp32">carcasa-esp32 en GitHub</a>. Para regenerar en la computadora:</p>
-  <pre><code id="cmds">./generar.sh                  # STL + PNG con la pantalla de parametros.scad
-PANTALLA=2.42 ./generar.sh    # variante 2,42″
+  <pre><code id="cmds">./generar.sh                  # STL + PNG con la 2,42″ (stl/ y png/)
+PANTALLA=1.3 ./generar.sh     # variante 1,3″ (stl/variante_13/)
 ./verificar.sh                # chequeo de choques</code></pre>
   <button type="button" class="btn copiar" id="copiar" style="background:var(--panel);color:var(--ink);border-color:var(--line)">Copiar comandos</button>
 </div></footer>
@@ -460,7 +471,7 @@ for (const c of document.querySelectorAll('.stack td')) {
   let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan;
   const h = c.closest('table').rows[0].cells[i]; c.dataset.l = h ? h.textContent : '';
 }
-const RUTA = { '13': 'png/', '242': 'png/variante_242/' };
+const RUTA = { '242': 'png/', '13': 'png/variante_13/' };
 const VISTAS = [
   ['05_ensamble_cerrado', 'Ensamble cerrado'], ['06_ensamble_explotado', 'Ensamble explotado'],
   ['07_ensamble_transparente', 'Carcasa transparente con las piezas'], ['08_interior_sin_tapa', 'Interior sin la tapa'],
@@ -475,8 +486,8 @@ const PLANOS = [
   ['P5_pared_trasera', 'Pared trasera'], ['P6_pared_frontal', 'Pared frontal'],
   ['P7_pared_izquierda', 'Pared izquierda'], ['P8_pared_derecha', 'Pared derecha']];
 const GAL = { vistas: [VISTAS, ''], planos: [PLANOS, 'planos/'] };
-let V = '13';
-try { const g = localStorage.getItem('carcasa-variante'); if (g === '13' || g === '242') V = g; } catch (e) {}
+let V = '242';
+try { const g = localStorage.getItem('carcasa-pantalla'); if (g === '13' || g === '242') V = g; } catch (e) {}
 
 function galerias() {
   for (const el of document.querySelectorAll('.gal')) {
@@ -537,7 +548,7 @@ $('#copiar').addEventListener('click', async () => {
 for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => elegir(b.dataset.v));
 function elegir(v) {
   V = v;
-  try { localStorage.setItem('carcasa-variante', v); } catch (e) {}
+  try { localStorage.setItem('carcasa-pantalla', v); } catch (e) {}
   for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', b.dataset.v === v);
   galerias();
   if (window.visor3D) window.visor3D.cargar(v);

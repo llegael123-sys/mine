@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Genera los STL y las imágenes PNG con OpenSCAD por línea de comandos.
-#   ./generar.sh                      -> STL + PNG (pantalla de parametros.scad)
+#   ./generar.sh                      -> STL + PNG (pantalla de parametros.scad: 2,42" por defecto)
 #   ./generar.sh stl | png | planos   -> sólo una parte
-#   PANTALLA=2.42 ./generar.sh        -> variante 2,42" en stl/variante_242 y png/variante_242
+#   PANTALLA=1.3 ./generar.sh         -> variante 1,3" en stl/variante_13 y png/variante_13
+# La carpeta depende de la pantalla, no de lo que diga parametros.scad: 2,42" -> stl/ y png/
 # Requiere OpenSCAD (2021.01 o más nuevo). En Linux sin pantalla usa xvfb-run.
 set -e
 cd "$(dirname "$0")"
@@ -10,12 +11,14 @@ QUE=${1:-todo}
 OSC="openscad"
 if [ -z "$DISPLAY" ] && command -v xvfb-run >/dev/null; then OSC="xvfb-run -a openscad"; fi
 
-DEF=()
-STL=stl; PNG=png
-if [ -n "$PANTALLA" ] && [ "$PANTALLA" != "1.3" ]; then
-  DEF=(-D "pantalla=\"$PANTALLA\"")
-  STL=stl/variante_242; PNG=png/variante_242
-fi
+PANTALLA=${PANTALLA:-$(sed -n 's/^pantalla *= *"\([^"]*\)".*/\1/p' parametros.scad)}
+DEF=(-D "pantalla=\"$PANTALLA\"")
+case "$PANTALLA" in
+  2.42) STL=stl;            PNG=png ;;
+  1.3)  STL=stl/variante_13; PNG=png/variante_13 ;;
+  *)    echo "PANTALLA desconocida: $PANTALLA (usá 2.42 o 1.3)"; exit 1 ;;
+esac
+echo "Pantalla $PANTALLA\""
 mkdir -p "$STL" "$PNG"
 TAM=1600,1000
 

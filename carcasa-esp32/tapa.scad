@@ -41,7 +41,7 @@ module tapa() {
         // ---- Pantalla: ventana con chaflán + bolsillo para el vidrio
         ventana_oled();
         translate([oled_centro[0] + oled_vidrio_d[0], oled_centro[1] + oled_vidrio_d[1], z_tapa_int - ep])
-            linear_extrude(oled_bolsillo + ep) rrect(oled_vidrio + [2*h, 2*h], 0.6);
+            linear_extrude(oled_bolsillo + ep) rrect(oled_vidrio + 2*oled_bolsillo_juego + [2*h, 2*h], 0.6);
         // ---- Cruceta y Volver
         translate([dpad[0], dpad[1], z_tapa_int - 1]) linear_extrude(tapa_esp + 2) {
             for (a = dir_angulos) rotate(a) forma_dir(h);
@@ -83,10 +83,11 @@ module postes_placa_botones() {
 module guias_oled() {
     h = holgura; t = 1.2; l = 5;
     m = oled_mod + [2*h, 2*h];
-    // las escuadras dejan 0,5 mm de luz con las bocas de los tornillos (evita tangencias)
+    // las escuadras dejan 0,5 mm de luz con las bocas de los tornillos y con el LED RGB
     difference() {
         guias_oled_crudas(m, t, l);
         for (p = col_xy) translate([p[0], p[1], 0]) cylinder(d = col_d + 1, h = alto);
+        translate([led_pos[0], led_pos[1], 0]) cylinder(d = led_ala_d + 1, h = alto);
     }
 }
 module guias_oled_crudas(m, t, l) {

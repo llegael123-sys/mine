@@ -24,8 +24,8 @@ capa = 0.2;            // altura de capa de impresión (para los "puentes" de lo
 // ---------------------------------------------------------------------
 holgura      = 0.3;    // juego POR LADO en encastres, ventanas y capuchones.
                        // Si los capuchones bailan, bajala a 0.2; si traban, subila a 0.4.
-pantalla     = "1.3";  // "1.3"  -> OLED 1,3" (módulo ~35x33)
-                       // "2.42" -> OLED 2,42" (módulo ~61x39); la tapa se reacomoda sola
+pantalla     = "2.42"; // "2.42" -> OLED 2,42" SSD1309 (módulo 61,5 x 39,5)  <- por defecto
+                       // "1.3"  -> OLED 1,3" (módulo ~35x33); la tapa se reacomoda sola
 
 // Medidas exteriores
 largo        = 120;    // X
@@ -180,18 +180,22 @@ o13_centro   = [30, 25];       // dónde va el centro del PCB en la tapa (X,Y)
 o13_agujeros = [30.4, 28.5];   // [MEDIR] separación entre agujeros de montaje (si tiene)
 o13_agujero_d= 2.0;            // [MEDIR] diámetro de esos agujeros
 
-// --- Pantalla OLED 2,42" (variante) ---
-o24_mod      = [61.0, 39.0];
-o24_alto     = 4.8;
-o24_vidrio   = [60.0, 34.0];
-o24_vidrio_h = 2.0;
-o24_vidrio_d = [0, -1.5];
-o24_vis      = [55.0, 27.5];
-o24_vis_d    = [0, -1.0];
+// --- Pantalla OLED 2,42" 128x64 SSD1309 (la de por defecto) ---
+o24_mod      = [61.5, 39.5];   // [MEDIR] PCB del módulo (X,Y)
+o24_alto     = 4.8;            // [MEDIR] alto total: vidrio + PCB + componentes de atrás
+o24_vidrio   = [60.5, 37.0];   // [MEDIR] vidrio (el panel estándar de 2,42" mide 60,5 x 37,0)
+o24_vidrio_h = 2.0;            // [MEDIR] espesor del vidrio (1,8 a 2,15 según el panel)
+o24_vidrio_d = [0, 0];         // [MEDIR] desplazamiento del centro del vidrio respecto del centro del PCB
+o24_bolsillo_juego = [0, 1.2]; // juego EXTRA por lado del bolsillo del vidrio: en Y cubre todo el PCB,
+                               // así el vidrio asienta aunque no esté centrado en la placa
+o24_vis      = [56.0, 28.5];   // [MEDIR] ventana: área activa 55,0 x 27,5 + 0,5 por lado de margen
+                               //         (alrededor de los píxeles el panel es negro: 57 x 29,5)
+o24_vis_d    = [0, -1.0];      // [MEDIR] desplazamiento del centro visible respecto del centro del PCB
 o24_centro   = [40.5, 25];
-o24_agujeros = [56.0, 34.0];
-o24_agujero_d= 2.5;
+o24_agujeros = [56.0, 34.0];   // [MEDIR] sólo se usan con oled_pernos = true
+o24_agujero_d= 2.5;            // [MEDIR]
 
+o13_bolsillo_juego = [0, 0];
 o13_bolsillo  = 0.8;   // cuánto se mete el vidrio dentro del espesor de la tapa (1,3")
 o24_bolsillo  = 1.2;   // ídem para 2,42" (módulo más grueso: gana lugar sobre el buzzer)
 ventana_chaflan = 1.0; // chaflán exterior de la ventana (mejora el ángulo de visión)
@@ -320,6 +324,7 @@ oled_centro   = es13 ? o13_centro   : o24_centro;
 oled_agujeros = es13 ? o13_agujeros : o24_agujeros;
 oled_agujero_d= es13 ? o13_agujero_d: o24_agujero_d;
 oled_bolsillo = es13 ? o13_bolsillo : o24_bolsillo;
+oled_bolsillo_juego = es13 ? o13_bolsillo_juego : o24_bolsillo_juego;
 z_oled_sup = z_tapa_int + oled_bolsillo;     // cara de arriba del vidrio
 z_oled_inf = z_oled_sup - oled_alto;         // lo más bajo del módulo
 

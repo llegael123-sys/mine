@@ -3,8 +3,8 @@
 #  1) informe rápido por cajas entre piezas internas (consola de ensamble.scad)
 #  2) intersecciones geométricas reales (CGAL) entre carcasa, piezas internas,
 #     capuchones y tornillos. Si la intersección es VACÍA -> no hay choque.
-#  Uso: ./verificar.sh            (pantalla elegida en parametros.scad)
-#       PANTALLA=2.42 ./verificar.sh
+#  Uso: ./verificar.sh            (pantalla elegida en parametros.scad: 2,42" por defecto)
+#       PANTALLA=1.3 ./verificar.sh
 cd "$(dirname "$0")"
 DEF=()
 [ -n "$PANTALLA" ] && DEF=(-D "pantalla=\"$PANTALLA\"")

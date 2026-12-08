@@ -7,7 +7,7 @@ import base64, concurrent.futures as cf, json, os, re, shutil, struct, subproces
 WEB = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(WEB)
 SITIO = os.path.join(WEB, "sitio")
-VARIANTES = {"13": ("1.3", "stl", "png"), "242": ("2.42", "stl/variante_242", "png/variante_242")}
+VARIANTES = {"242": ("2.42", "stl", "png"), "13": ("1.3", "stl/variante_13", "png/variante_13")}
 
 # nombre en ensamble.scad -> (archivo, botón del visor, color, capa del explotado)
 PIEZAS = {
@@ -116,7 +116,7 @@ def variante(clave):
         json.dump({"escala": ESCALA, "pantalla": pantalla, "partes": partes}, f, ensure_ascii=False, separators=(",", ":"))
     # imágenes
     shutil.copytree(os.path.join(RAIZ, dir_png), os.path.join(SITIO, dir_png), dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("*.log", "variante_242"))
+                    ignore=shutil.ignore_patterns("*.log", "variante_13"))
     shutil.rmtree(tmp)
     print(f"  variante {pantalla}: {len(partes)} piezas, {os.path.getsize(ruta)/1e6:.2f} MB")
 
